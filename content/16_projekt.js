@@ -105,7 +105,7 @@ ${(o && o.clickJ) || `    zoo.remove(position);
 ${(o && o.sumJ) || SUM_J}` });
 const ZOO = (o) => APP(Object.assign({ xml: X16, kt: ZOO_K(o), java: ZOO_J(o) }, MODEL));
 const ADD = (imie, waga) => [['type', 'etImie', imie], ['type', 'etWaga', String(waga)], ['click', 'btnDodaj']];
-DICT_ADD({ opisy: 'descs', tekstWagi: 'weightText', odswiez: 'refresh', z: 'z' });
+DICT_ADD({ getWaga: 'getWeight', getImie: 'getName', czyDuze: 'isBig', opisy: 'descs', tekstWagi: 'weightText', odswiez: 'refresh', z: 'z' });
 // --- arkusz próbny: przelicznik temperatur ---
 const X16_T = COL([
   V('TextView', { id: 'tvTytul', w: 'm', text: '«Przelicznik temperatur. Autor: 00000000000|Temperature converter. Author: 00000000000»', textSize: '24sp', textColor: '#FFFFFF', background: '#1565C0', padding: '8dp' }),
