@@ -254,3 +254,19 @@ var KD_qualDirs, KD_openMenu, KD_rotate;
     return g;
   };
 })();
+
+/* RadioGroup android:checkedButton="@id/…" – zaznaczenie startowe (bez wywoływania słuchaczy, jak przy inflacji w Androidzie) */
+(function () {
+  const d = CC.views && CC.views.defs && CC.views.defs.RadioGroup; if (!d || d.__kdChecked) return;
+  d.__kdChecked = true; const r0 = d.render;
+  d.render = function (R, node) {
+    const out = r0.apply(this, arguments);
+    const want = (node.attrs['android:checkedButton'] || '').replace(/^@\+?id\//, '');
+    if (want && out && out.el) {
+      const el = out.el;
+      const apply = () => { const c = el.querySelector(`[data-id="${want}"]`); if (c && !el.querySelector('.w-radio.checked')) c.classList.add('checked'); };
+      Promise.resolve().then(apply);
+    }
+    return out;
+  };
+})();

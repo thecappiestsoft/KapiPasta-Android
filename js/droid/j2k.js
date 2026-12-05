@@ -971,7 +971,7 @@ function translate(src, opts) {
         const nullable = !p || (BOX[t.n] && !d.init);
         const ty = kType(t, !PRIM.has(t.n) && (!d.init || (d.init.k === 'Lit' && d.init.kind === 'null')));
         if (!d.init) init = PRIM.has(t.n) ? DEF[t.n] : 'null';
-        const fin = m.mods.has('final');
+        const fin = m.mods.has('final') && !!d.init;   // final bez inicjalizatora (przypisanie w konstruktorze) → var
         const vis = m.mods.has('private') ? 'private ' : m.mods.has('protected') ? 'protected ' : '';
         const isConst = m.mods.has('static') && fin && (p || t.n === 'String') && d.init && d.init.k === 'Lit';
         r.push([`${vis}${isConst ? 'const val' : fin ? 'val' : 'var'} ${d.name}: ${ty} = ${init}`, d.line]);
