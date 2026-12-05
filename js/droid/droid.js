@@ -21,18 +21,19 @@ const M = {
   pl: { noView: id => `Na ekranie nie ma widoku o id „${id}”`, expText: (id, e, g) => `${id}: oczekiwano „${e}”, jest „${g}”`, hasText: (id, e, g) => `${id}: tekst powinien zawierać „${e}”, jest „${g}”`,
     toast: (e, g) => `Oczekiwano komunikatu Toast „${e}”` + (g.length ? `, pokazano: ${g.map(x => '„' + x + '”').join(', ')}` : ', nie pokazano żadnego'), noToast: g => `Nie powinno być komunikatu Toast, a pokazano „${g}”`,
     vis: (id, e) => `${id} powinien być ${e ? 'widoczny' : 'niewidoczny'}`, en: (id, e) => `${id} powinien być ${e ? 'aktywny' : 'nieaktywny (enabled = false)'}`, chk: (id, e) => `${id} powinien być ${e ? 'zaznaczony' : 'niezaznaczony'}`,
-    count: (id, e, g) => `${id}: lista powinna mieć ${e} elementów, ma ${g}`, act: (e, g) => `Na ekranie powinna być aktywność ${e}, jest ${g || 'brak'}`, log: e => `W Logcat brak wpisu z „${e}”`,
+    count: (id, e, g) => `${id}: lista powinna mieć ${e} elementów, ma ${g}`, act: (e, g) => `Na ekranie powinna być aktywność ${e}, jest ${g || 'brak'}`, log: e => `W Logcat brak wpisu z „${e}”`, logIs: (e, g) => `Logcat powinien zawierać dokładnie:\n${e}\nzawiera:\n${g}`,
     type: (id, e, g) => `${id} powinien być typu ${e}, jest ${g}`, attr: (id, a, e, g) => `${id}: atrybut ${a} powinien mieć wartość „${e}”, jest „${g === null ? 'brak' : g}”`, dlg: e => `Powinno być okno dialogowe` + (e ? ` z tekstem „${e}”` : ''),
     noDlg: 'Nie ma okna dialogowego do kliknięcia', crash: (t, m) => `Aplikacja uległa awarii: ${t}: ${m}`, compile: 'Błąd kompilacji', notRunning: 'Aplikacja nie działa', noItem: (id, n) => `${id}: brak elementu listy nr ${n}`,
     prog: (id, e, g) => `${id}: wartość suwaka/paska powinna wynosić ${e}, jest ${g}`, val: (w, e, g) => `${w}: oczekiwano ${e}, jest ${g}`, layout: (a, b) => `${a} powinien być ${b}`, ok: 'OK' },
   en: { noView: id => `There is no view with id “${id}” on the screen`, expText: (id, e, g) => `${id}: expected “${e}”, got “${g}”`, hasText: (id, e, g) => `${id}: text should contain “${e}”, got “${g}”`,
     toast: (e, g) => `Expected the Toast “${e}”` + (g.length ? `, shown: ${g.map(x => '“' + x + '”').join(', ')}` : ', none was shown'), noToast: g => `No Toast expected, but “${g}” was shown`,
     vis: (id, e) => `${id} should be ${e ? 'visible' : 'hidden'}`, en: (id, e) => `${id} should be ${e ? 'enabled' : 'disabled (enabled = false)'}`, chk: (id, e) => `${id} should be ${e ? 'checked' : 'unchecked'}`,
-    count: (id, e, g) => `${id}: the list should have ${e} items, it has ${g}`, act: (e, g) => `Activity ${e} should be on screen, it is ${g || 'none'}`, log: e => `No Logcat entry with “${e}”`,
+    count: (id, e, g) => `${id}: the list should have ${e} items, it has ${g}`, act: (e, g) => `Activity ${e} should be on screen, it is ${g || 'none'}`, log: e => `No Logcat entry with “${e}”`, logIs: (e, g) => `Logcat should contain exactly:\n${e}\nit contains:\n${g}`,
     type: (id, e, g) => `${id} should be a ${e}, it is ${g}`, attr: (id, a, e, g) => `${id}: attribute ${a} should be “${e}”, it is “${g === null ? 'missing' : g}”`, dlg: e => `A dialog should be shown` + (e ? ` with the text “${e}”` : ''),
     noDlg: 'There is no dialog to click', crash: (t, m) => `The app crashed: ${t}: ${m}`, compile: 'Compilation error', notRunning: 'The app is not running', noItem: (id, n) => `${id}: there is no list item ${n}`,
     prog: (id, e, g) => `${id}: the slider/bar value should be ${e}, it is ${g}`, val: (w, e, g) => `${w}: expected ${e}, got ${g}`, layout: (a, b) => `${a} should be ${b}`, ok: 'OK' }
 };
+const SYS_TAG = /^(ActivityManager|ActivityTaskManager|Zygote|Toast|AndroidRuntime|Choreographer)$/;
 const msg = (k, ...a) => { const f = (M[L()] || M.pl)[k]; return typeof f === 'function' ? f(...a) : f; };
 
 /* ---------- projekt ---------- */
@@ -147,7 +148,7 @@ KD.mount = function (el) {
     el.appendChild(host);
     E.init(host);
     inited = true; mounted = host;
-    CC.bus.on('logcat', e => { LOG.push(e); if (LOG.length > 800) LOG.splice(0, LOG.length - 800); if (KD.onLog) KD.onLog(e); });
+    CC.bus.on('logcat', e => { LOG.push(e); if (LOG.length > 20000) LOG.splice(0, LOG.length - 20000); if (KD.onLog) KD.onLog(e); });
     CC.bus.on('build:failed', errs => { STATE.compile = errs; });
     const _sc = E.showCrash;
     E.showCrash = function (app, info) { STATE.crash = STATE.crash || {}; STATE.crash.info = info; return _sc.call(E, app, info); };
@@ -175,6 +176,7 @@ KD.run = async function (files, lang, opts) {
   const { data, errors } = KD.makeProject(files, lang, opts);
   if (E.rt && E.rt.running) E.stop(true);
   STATE = { compile: null, crash: null };
+  if (LOG.length > 600) LOG.length = 0;
   const from = LOG.length; KD.runFrom = from;
   if (errors.length) {
     const e = errors[0];
@@ -283,7 +285,8 @@ const EXPECT = {
   count(id, n) { const el = need(id); const g = el.querySelectorAll('.rv-item, .w-list-row').length; if (g !== n) throw new StepErr(msg('count', id, n, g)); },
   itemText(id, i, exp) { const el = need(id); const r = el.querySelectorAll('.rv-item, .w-list-row')[i]; if (!r) throw new StepErr(msg('noItem', id, i)); const g = norm(r.innerText); if (!g.includes(norm(exp))) throw new StepErr(msg('hasText', id + '[' + i + ']', exp, g)); },
   activity(name) { const act = E.rt && E.rt.top && E.rt.top(); const g = act && act.name; if (g !== name) throw new StepErr(msg('act', name, g)); },
-  log(sub) { if (!LOG.slice(KD.runFrom || 0).some(e => (e.tag + ': ' + e.msg).includes(sub))) throw new StepErr(msg('log', sub)); },
+  logIs(want) { const g = KD.readOut('log'); if (g.trim() !== String(want).trim()) throw new StepErr(msg('logIs', want, g)); },
+  log(sub) { if (!LOG.slice(KD.runFrom || 0).filter(e => !SYS_TAG.test(e.tag)).some(e => (e.tag + ': ' + e.msg).includes(sub))) throw new StepErr(msg('log', sub)); },
   dialog(sub) { const d = dialogEl(); if (!d || (sub && !norm(d.innerText).includes(norm(sub)))) throw new StepErr(msg('dlg', sub)); },
   noDialog() { if (dialogEl()) throw new StepErr(msg('dlg', '').replace(/^Powinno być|^A dialog should be shown/, L() === 'pl' ? 'Nie powinno być okna dialogowego' : 'No dialog expected')); },
   viewType(id, type) { const el = need(id); const g = (el.dataset.tag || el.getAttribute('data-tag') || '').split('.').pop(); if (g && g !== type) throw new StepErr(msg('type', id, type, g)); },
@@ -332,6 +335,7 @@ function describe(s) {
     case 'count': return pl ? `${a}: ${b} elementów` : `${a}: ${b} items`;
     case 'activity': return pl ? `ekran ${a}` : `screen ${a}`;
     case 'log': return `Logcat: ${q(a)}`;
+    case 'logIs': return `Logcat = ${q(a)}`;
     case 'dialog?': return pl ? 'okno dialogowe' : 'dialog';
     case 'xml': return (pl ? 'układ: ' : 'layout: ') + a + (b && Object.keys(b).length ? ' ' + Object.entries(b).map(([k, v]) => k + '=' + q(v)).join(' ') : '');
     case 'menu': return pl ? `menu → ${a}` : `menu → ${a}`;
@@ -374,7 +378,7 @@ KD.check = async function (files, lang, steps, opts) {
 KD.readOut = function (what) {
   if (!what) return '';
   if (what === 'toast') { const t = KD.toasts(); return t[t.length - 1] || ''; }
-  if (what === 'log') { const l = LOG.slice(KD.runFrom || 0).filter(e => !/^(ActivityManager|ActivityTaskManager|Zygote|Toast|AndroidRuntime|Choreographer)$/.test(e.tag)); return l.map(e => e.msg).join('\n'); }
+  if (what === 'log') { const l = LOG.slice(KD.runFrom || 0).filter(e => !SYS_TAG.test(e.tag)); return l.map(e => e.msg).join('\n'); }
   if (what === 'dialog') { const d = dialogEl(); return d ? norm(d.innerText) : ''; }
   if (what === 'activity') { const act = E.rt && E.rt.top && E.rt.top(); return act ? act.name : ''; }
   return norm(textOf(view(what)));

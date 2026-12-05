@@ -35,6 +35,11 @@ RP.builtin = function (name, interp) {
   }
   return _builtin.call(this, name, interp);
 };
+const _bcall = RP.builtinCall;
+RP.builtinCall = function (name, args, interp, line, targs) {
+  if (name === 'println' || name === 'print') { this.log('I', 'System.out', args.length ? K.kStr(args[0]) : ''); return undefined; }
+  return _bcall.call(this, name, args, interp, line, targs);
+};
 })();
 
 /* data class: copy(...) z argumentami nazwanymi i componentN() */

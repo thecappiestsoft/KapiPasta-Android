@@ -140,3 +140,10 @@ function SNIP(kt, java, o) { SN.push(Object.assign({ kt, java: java === undefine
 function XML(code, o) { SN.push(Object.assign({ kt: code, java: code, lang: 'xml' }, o || {})); return `@@S${SN.length - 1}@@`; }
 var KT_TXT = [];
 function KJ(kt, java) { KT_TXT.push({ kt, java }); return `@@K${KT_TXT.length - 1}@@`; }
+/* aplikacja „konsolowa”: kod w onCreate, wynik przez println (Logcat) – do zadań z języka */
+var CON_XML = null;
+function CON(kt, java, o) {
+  o = o || {};
+  if (!CON_XML) CON_XML = COL([V('TextView', { id: 'tvWynik', text: '', textSize: '20sp' })]);
+  return APP({ xml: o.xml || CON_XML, kt: KACT({ fields: o.kf, create: kt, methods: o.km, extra: o.kx }), java: JACT({ fields: o.jf, create: java, methods: o.jm, extra: o.jx }) });
+}
