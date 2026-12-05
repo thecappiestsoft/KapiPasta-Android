@@ -235,3 +235,22 @@ var KD_qualDirs, KD_openMenu, KD_rotate;
     return _b.call(this, name, interp);
   };
 })();
+
+/* Locale.getDefault() – język emulatora (Ustawienia → Język), a nie język interfejsu studia */
+(function () {
+  const RP = CC.AndroidRuntime.prototype, NF = CC.kotlin.NF;
+  const _mg = RP.makeGlobals;
+  RP.makeGlobals = function () {
+    const g = _mg.call(this);
+    const L = g.Locale; if (!L) return g;
+    const E = CC.emulator;
+    const lang = () => (E.locale || 'pl').split('-')[0];
+    const country = () => { const m = /-r([A-Z]{2})$/.exec(E.locale || ''); return m ? m[1] : ({ pl: 'PL', en: 'US', de: 'DE', fr: 'FR', es: 'ES', uk: 'UA' })[lang()] || ''; };
+    const def = () => ({ kType: 'Locale', kToString: () => lang() + '_' + country(), kGet: n => (n === 'language' ? lang() : n === 'country' ? country() : n === 'displayLanguage' ? ({ pl: 'polski', en: 'English', de: 'Deutsch' })[lang()] || lang() : NF), kCall: n => (n === 'getLanguage' ? lang() : n === 'getCountry' ? country() : n === 'toString' ? lang() + '_' + country() : NF) });
+    const _kc = L.kCall;
+    L.kCall = function (n, a, interp) { if (n === 'getDefault') return def(); return _kc.call(this, n, a, interp); };
+    const _kg = L.kGet;
+    L.kGet = function (n) { if (n === 'default') return def(); return _kg.call(this, n); };
+    return g;
+  };
+})();
