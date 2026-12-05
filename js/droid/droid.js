@@ -105,7 +105,7 @@ KD.makeProject = function (files, lang, opts) {
     out[p] = text;
     if (/\.kt$/.test(name)) srcs.push(text);
   }
-  if (!Object.keys(files).some(n => /(^|\/)strings\.xml$/.test(n) && !n.includes('/'))) out[`${MAIN}/res/values/strings.xml`] = `<resources>\n    <string name="app_name">${opts.appName || 'KapiPasta'}</string>\n</resources>`;
+  if (!out[`${MAIN}/res/values/strings.xml`]) out[`${MAIN}/res/values/strings.xml`] = `<resources>\n    <string name="app_name">${opts.appName || 'KapiPasta'}</string>\n</resources>`;
   else if (!/name="app_name"/.test(out[`${MAIN}/res/values/strings.xml`] || '')) out[`${MAIN}/res/values/strings.xml`] = (out[`${MAIN}/res/values/strings.xml`] || '<resources>\n</resources>').replace(/<resources([^>]*)>/, `<resources$1>\n    <string name="app_name">${opts.appName || 'KapiPasta'}</string>`);
   if (!files['AndroidManifest.xml']) {
     const perms = [];
@@ -226,6 +226,11 @@ KD.view = view;
 function need(id) { const el = view(id); if (!el) throw new StepErr(msg('noView', id)); return el; }
 class StepErr extends Error { }
 const norm = s => String(s == null ? '' : s).replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').trim();
+function imgOf(id) {
+  const el = need(id); let g = el.dataset.kdSrc;
+  if (!g) { const act = E.rt && E.rt.top && E.rt.top(); const lp = CC.project.layoutPath((act && act.layout) || 'activity_main'); const doc = new DOMParser().parseFromString(CC.project.files[lp] || '', 'application/xml'); const x = [...doc.getElementsByTagName('*')].find(n => (n.getAttribute('android:id') || '').replace(/^@\+?id\//, '') === id); g = x ? (x.getAttribute('android:src') || x.getAttribute('app:srcCompat') || '').replace(/^@drawable\//, '') : ''; }
+  return g || '';
+}
 function textOf(el) {
   if (!el) return '';
   const sel = el.querySelector && el.classList && /Spinner/.test(el.className) && el.querySelector('select');
@@ -299,11 +304,7 @@ const EXPECT = {
   // pole/zmienna aplikacji (np. ['field', 'licznik', 3]) – odczyt z obiektu aktywności
   field(name, v) { const act = E.rt && E.rt.top && E.rt.top(); const o = act && act.obj; const g = o && o.fields ? o.fields.get(name) : undefined; const gs = CC.kotlin.kStr(g); if (gs !== String(v)) throw new StepErr(msg('val', name, v, gs)); },
   // element w pliku układu: ['xml', 'Button', { id: 'btnOk', text: 'OK' }] – atrybuty bez prefiksu android:, id bez @+id/
-  image(id, name) {
-    const el = need(id); let g = el.dataset.kdSrc;
-    if (!g) { const act = E.rt && E.rt.top && E.rt.top(); const lp = CC.project.layoutPath((act && act.layout) || 'activity_main'); const doc = new DOMParser().parseFromString(CC.project.files[lp] || '', 'application/xml'); const x = [...doc.getElementsByTagName('*')].find(n => (n.getAttribute('android:id') || '').replace(/^@\+?id\//, '') === id); g = x ? (x.getAttribute('android:src') || x.getAttribute('app:srcCompat') || '').replace(/^@drawable\//, '') : ''; }
-    if (g !== name) throw new StepErr(msg('val', id, '@drawable/' + name, g ? '@drawable/' + g : '—'));
-  },
+  image(id, name) { const g = imgOf(id); if (g !== name) throw new StepErr(msg('val', id, '@drawable/' + name, g ? '@drawable/' + g : '—')); },
   pos(a, rel, b) {
     const ra = need(a).getBoundingClientRect(), rb = need(b).getBoundingClientRect(), t = 2;
     const ok = rel === 'below' ? ra.top >= rb.bottom - t : rel === 'above' ? ra.bottom <= rb.top + t : rel === 'rightOf' ? ra.left >= rb.right - t : rel === 'leftOf' ? ra.right <= rb.left + t : false;
@@ -405,6 +406,9 @@ KD.readOut = function (what) {
   if (what === 'log') { const l = LOG.slice(KD.runFrom || 0).filter(e => !SYS_TAG.test(e.tag)); return l.map(e => e.msg).join('\n'); }
   if (what === 'dialog') { const d = dialogEl(); return d ? norm(d.innerText) : ''; }
   if (what === 'activity') { const act = E.rt && E.rt.top && E.rt.top(); return act ? act.name : ''; }
+  const mi = /^img:(\w+)$/.exec(what);
+  if (mi) return imgOf(mi[1]);
+  if (mi) { try { EXPECT.image(mi[1], '\u0000'); } catch (e) { const g = /@drawable\/(\w+)\s*$/.exec(e.message) || /@drawable\/(\w+)[^@]*$/.exec(e.message); return g ? g[1] : ''; } return ''; }
   const m = /^(\w+)#(\d+)(?:\/(\w+))?$/.exec(what);
   if (m) { const el = view(m[1]); const r = el && el.querySelectorAll('.rv-item, .w-list-row')[+m[2]]; const t = r && (m[3] ? r.querySelector(`[data-id="${m[3]}"]`) : r); return t ? norm(t.innerText) : ''; }
   return norm(textOf(view(what)));
