@@ -270,3 +270,19 @@ var KD_qualDirs, KD_openMenu, KD_rotate;
     return out;
   };
 })();
+
+/* BuildConfig z app/build.gradle(.kts): VERSION_NAME, VERSION_CODE, APPLICATION_ID, DEBUG, BUILD_TYPE */
+(function () {
+  const RP = CC.AndroidRuntime.prototype, NF = CC.kotlin.NF;
+  const _b = RP.builtin;
+  RP.builtin = function (name, interp) {
+    if (name === 'BuildConfig') {
+      const f = CC.project.files || {}; const g = f['app/build.gradle.kts'] || f['app/build.gradle'] || '';
+      const m = (re, d) => { const x = re.exec(g); return x ? x[1] : d; };
+      const rt = this;
+      const vals = { VERSION_NAME: m(/versionName\s*=?\s*"([^"]*)"/, '1.0'), VERSION_CODE: +m(/versionCode\s*=?\s*(\d+)/, '1'), APPLICATION_ID: m(/applicationId\s*=?\s*"([^"]*)"/, rt.pkg), DEBUG: true, BUILD_TYPE: 'debug' };
+      return { kType: 'BuildConfig', kGet: n => (n in vals ? vals[n] : NF), kCall: () => NF };
+    }
+    return _b.call(this, name, interp);
+  };
+})();

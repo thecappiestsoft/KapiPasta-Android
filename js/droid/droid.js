@@ -51,6 +51,7 @@ const pkgDir = () => `${MAIN}/java/${PKG.replace(/\./g, '/')}`;
 // ścieżka w projekcie dla krótkiej nazwy pliku z zadania
 function pathOf(name, text) {
   if (name === 'AndroidManifest.xml') return `${MAIN}/AndroidManifest.xml`;
+  if (/^(build\.gradle(\.kts)?|proguard-rules\.pro)$/.test(name)) return `app/${name}`;
   if (/\.(kt|java)$/.test(name)) return `${pkgDir()}/${name.replace(/^.*\//, '')}`;
   if (name.includes('/')) return `${MAIN}/res/${name}`;
   if (/^\s*(<\?xml[^>]*>\s*)?<resources[\s>]/.test(text || '')) return `${MAIN}/res/values/${name}`;
@@ -316,6 +317,8 @@ const EXPECT = {
   notif(sub) { const n = (KD.notifs || []).filter(x => x.active).map(x => x.title + ': ' + x.text); if (!n.some(x => x.includes(sub))) throw new StepErr(msg('val', '🔔', sub, n.join(' | ') || '—')); },
   noNotif() { const n = (KD.notifs || []).filter(x => x.active); if (n.length) throw new StepErr(msg('val', '🔔', '—', n.map(x => x.title).join(' | '))); },
   intent(act, data) { const l = (KD.intents || []).slice(-1)[0]; const g = l ? (l.action + ' ' + l.data + (l.text ? ' ' + l.text : '')) : ''; if (!l || !l.action.includes(act) || (data && !(l.data + ' ' + l.text).includes(data))) throw new StepErr(msg('val', 'Intent', act + (data ? ' ' + data : ''), g || '—')); },
+  fileHas(name, sub) { const f = CC.project.files || {}; const pp = pathOf(name, ''); const k = f[pp] !== undefined ? pp : Object.keys(f).find(p => p.endsWith('/' + name)); const n = x => String(x).replace(/\s+/g, ' ').trim(); if (!k || !n(f[k]).includes(n(sub))) throw new StepErr(msg('val', name, sub, k ? '…' : '—')); },
+  fileNot(name, sub) { const f = CC.project.files || {}; const pp = pathOf(name, ''); const k = f[pp] !== undefined ? pp : Object.keys(f).find(p => p.endsWith('/' + name)); if (k && String(f[k]).includes(sub)) throw new StepErr(msg('val', name, '≠ ' + sub, sub)); },
   pos(a, rel, b) {
     const ra = need(a).getBoundingClientRect(), rb = need(b).getBoundingClientRect(), t = 2;
     const ok = rel === 'below' ? ra.top >= rb.bottom - t : rel === 'above' ? ra.bottom <= rb.top + t : rel === 'rightOf' ? ra.left >= rb.right - t : rel === 'leftOf' ? ra.right <= rb.left + t : false;
@@ -377,6 +380,8 @@ function describe(s) {
     case 'clock': return pl ? `zegar: ${a}` : `clock: ${a}`;
     case 'pickDate': return pl ? `wybierz datę ${s[3]}.${b}.${a}` : `pick the date ${a}-${b}-${s[3]}`;
     case 'pickTime': return pl ? `wybierz godzinę ${a}:${String(b).padStart(2, '0')}` : `pick the time ${a}:${String(b).padStart(2, '0')}`;
+    case 'fileHas': return pl ? `${a} zawiera ${q(b)}` : `${a} contains ${q(b)}`;
+    case 'fileNot': return pl ? `${a} nie zawiera ${q(b)}` : `${a} does not contain ${q(b)}`;
     case 'image': return `${a} = @drawable/${b}`;
     case 'seed': return pl ? `(losowanie: ziarno ${a})` : `(random: seed ${a})`;
     case 'logIs': return `Logcat = ${q(a)}`;
