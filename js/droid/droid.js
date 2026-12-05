@@ -180,6 +180,7 @@ KD.run = async function (files, lang, opts) {
   STATE = { compile: null, crash: null };
   Math.random = KD_RANDOM;
   KD.media = {};
+  if (KD.netReset) KD.netReset();
   if (LOG.length > 600) LOG.length = 0;
   const from = LOG.length; KD.runFrom = from;
   if (errors.length) {

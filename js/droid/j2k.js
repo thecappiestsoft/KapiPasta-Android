@@ -663,6 +663,7 @@ function translate(src, opts) {
         case 'remove': if (args.length === 1 && ot && /List/.test(ot.n) && pt(args[0]) === 'int') return obj + '.removeAt(' + ex(args[0]) + ')'; break;
         case 'split': return obj + '.split(' + args.map(ex).join(', ') + ').toTypedArray()';
         case 'toCharArray': return obj + '.toCharArray()';
+        case 'getBytes': if (!args.length) return obj + '.toByteArray()'; break;
       }
       if (/^get[A-Z]/.test(n) && !args.length && n !== 'getText' || n === 'getText' && !args.length) return obj + '.' + propName(n);
       if (/^is[A-Z]/.test(n) && !args.length && !['isEmpty', 'isBlank', 'isDigit', 'isLetter'].includes(n)) return obj + '.' + n;
