@@ -410,3 +410,14 @@ KD.readOut = function (what) {
   return norm(textOf(view(what)));
 };
 })(typeof window !== 'undefined' ? window : globalThis);
+/* wartość z SharedPreferences (dowolny plik preferencji aplikacji) */
+KD.prefGet = function (key) {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (!/cc\.prefs\./.test(k)) continue;
+      let d; try { d = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+      if (d && typeof d === 'object' && key in d) { const v = d[key]; return v && typeof v === 'object' && 'f' in v ? v.f : v; }
+    }
+  } catch (e) { }
+  return undefined;
+};
