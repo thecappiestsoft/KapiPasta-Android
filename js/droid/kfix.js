@@ -155,3 +155,9 @@ RP.builtinMethod = function (obj, name, args, interp, line, implicit) {
   return _bm.call(this, obj, name, args, interp, line, implicit);
 };
 })();
+
+/* globalsCache tworzony leniwie w builtin() – builtinCall (np. new Random() w inicjalizatorze pola) bywa wołany wcześniej */
+(function () {
+  const RP = window.CC.AndroidRuntime.prototype; const _bc = RP.builtinCall;
+  RP.builtinCall = function () { if (!this.globalsCache) this.globalsCache = this.makeGlobals(); return _bc.apply(this, arguments); };
+})();

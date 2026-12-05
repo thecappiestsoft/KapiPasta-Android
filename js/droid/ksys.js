@@ -14,7 +14,7 @@ KD.now = () => (KD.clockAt ? new Date(KD.clockAt.t + (performance.now() - KD.clo
 
 /* ---------- powiadomienia ---------- */
 function banner(n) {
-  const host = document.querySelector('.kd-emu .emu-screen, .kd-emu .screen, .kd-emu') || document.body;
+  const host = document.querySelector('.kd-emu .emu-overlays') || document.querySelector('.kd-emu .emu-screen') || document.querySelector('.kd-emu') || document.body;
   let box = host.querySelector(':scope > .kd-notifs');
   if (!box) { box = document.createElement('div'); box.className = 'kd-notifs'; box.style.cssText = 'position:absolute;left:8px;right:8px;top:30px;z-index:50;display:flex;flex-direction:column;gap:4px;pointer-events:none'; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(box); }
   const d = document.createElement('div'); d.className = 'kd-notif'; d.dataset.nid = n.id;

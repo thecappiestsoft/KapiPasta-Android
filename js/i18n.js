@@ -146,7 +146,7 @@ const BADGES = [
 /* ===== KapiPasta - Android: teksty nadpisujące wspólny zestaw ===== */
 Object.assign(UI.pl, {
   appShort: 'Android', tagline: 'Aplikacje mobilne na Androida z kapibarą Kapi – INF.04',
-  intro: 'Jestem Kapi <i class=cpy></i> i nauczę Cię tworzyć <b>aplikacje na Androida</b> w <b>Kotlinie</b> albo <b>Javie</b>: od Android Studio i szkieletu aplikacji, przez przyciski, suwaki, listy, zasoby i bazę danych, po czujniki, lokalizację, multimedia, internet i publikację w sklepie. Każdą aplikację uruchomisz w <b>emulatorze telefonu</b> obok kodu, a ekrany zaprojektujesz myszką w <b>CappyCoder Android</b>.',
+  intro: 'Jestem Kapi <i class=cpy></i> i nauczę Cię tworzyć <b>aplikacje na Androida</b> w <b>Kotlinie</b> albo <b>Javie</b>: od Android Studio i szkieletu aplikacji, przez przyciski, suwaki, listy, zasoby i bazę danych, po czujniki, lokalizację, multimedia, internet i publikację w sklepie. Każdą aplikację uruchomisz w <b>emulatorze telefonu</b> obok kodu, a ekrany zaprojektujesz myszką w <b>CappyCoder Android</b>. Kurs przygotowuje do części mobilnej egzaminu <b>INF.04</b> – z zadaniami odtwarzającymi arkusze CKE.',
   chooseCourse: 'Wybierz język programowania', st1: 'Odkrywca', st1d: 'Pierwsze aplikacje i kontrolki', st2: 'Praktyk', st2d: 'Technikum – programista', st3: 'Mistrz', st3d: 'Egzamin INF.04 i więcej',
   th_robot: 'Robot', th_robotd: 'Kapi buduje robota – każda aplikacja to nowy moduł: czujniki, silniki i ekran sterowania',
   th_mechanik: 'Mechanik', th_mechanikd: 'Warsztat Kapi – aplikacje diagnostyczne, liczniki i panele do naprawy maszyn',
@@ -170,7 +170,7 @@ Object.assign(UI.pl, {
 });
 Object.assign(UI.en, {
   appShort: 'Android', tagline: 'Android mobile apps with Kapi the capybara – INF.04',
-  intro: 'I am Kapi <i class=cpy></i> and I will teach you to build <b>Android apps</b> in <b>Kotlin</b> or <b>Java</b>: from Android Studio and the app skeleton, through buttons, sliders, lists, resources and the database, to sensors, location, multimedia, the internet and publishing in the store. You will run every app in a <b>phone emulator</b> next to the code and design screens with the mouse in <b>CappyCoder Android</b>.',
+  intro: 'I am Kapi <i class=cpy></i> and I will teach you to build <b>Android apps</b> in <b>Kotlin</b> or <b>Java</b>: from Android Studio and the app skeleton, through buttons, sliders, lists, resources and the database, to sensors, location, multimedia, the internet and publishing in the store. You will run every app in a <b>phone emulator</b> next to the code and design screens with the mouse in <b>CappyCoder Android</b>. The course prepares you for the mobile part of the Polish <b>INF.04</b> exam – with tasks recreating the official exam sheets.',
   chooseCourse: 'Choose a programming language', st1: 'Explorer', st1d: 'First apps and controls', st2: 'Practitioner', st2d: 'Vocational school – programmer', st3: 'Master', st3d: 'INF.04 exam and beyond',
   th_robot: 'Robot', th_robotd: 'Kapi builds a robot – every app is a new module: sensors, motors and a control screen',
   th_mechanik: 'Mechanic', th_mechanikd: 'Kapi’s workshop – diagnostic apps, counters and panels for fixing machines',

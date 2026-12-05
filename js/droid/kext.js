@@ -221,7 +221,9 @@ var KD_qualDirs, KD_openMenu, KD_rotate;
 (function () {
   if (typeof document === 'undefined') return;
   const st = document.createElement('style');
-  st.textContent = '.kd-emu .v[style*=" 1 0px"]{padding-left:0!important;padding-right:0!important}';
+  st.textContent = '.kd-emu .v[style*=" 1 0px"]{padding-left:0!important;padding-right:0!important}'
+    + '.kd-emu .w-image[style*="height"]{position:relative}.kd-emu .w-image[style*="height"]>img{position:absolute;inset:0;width:100%;height:100%}'
+    + '.kd-emu .kd-notifs{pointer-events:none}';
   (document.head || document.documentElement).appendChild(st);
 })();
 
@@ -284,5 +286,21 @@ var KD_qualDirs, KD_openMenu, KD_rotate;
       return { kType: 'BuildConfig', kGet: n => (n in vals ? vals[n] : NF), kCall: () => NF };
     }
     return _b.call(this, name, interp);
+  };
+})();
+
+/* ImageView.setImageResource: nowy obraz zachowuje scaleType (domyślnie fitCenter) */
+(function () {
+  const d = CC.views && CC.views.defs && CC.views.defs.ImageView; if (!d || d.__kdFit) return;
+  d.__kdFit = true; const r0 = d.render;
+  d.render = function (R, node) {
+    const out = r0.apply(this, arguments); const el = out && out.el;
+    if (el && el.cc && el.cc.setImage) {
+      const st = node.attrs['android:scaleType'] || 'fitCenter';
+      const fit = { centerCrop: 'cover', fitXY: 'fill', center: 'none', centerInside: 'scale-down' }[st] || 'contain';
+      const s0 = el.cc.setImage;
+      el.cc.setImage = function (ref) { const r = s0.apply(this, arguments); const img = el.querySelector('img'); if (img) img.style.objectFit = fit; return r; };
+    }
+    return out;
   };
 })();

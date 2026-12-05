@@ -56,10 +56,40 @@ function integrityBox(k, o) {
 <p>${I.issues.length ? I.issues.map(x => '⚠️ ' + esc(x)).join('<br>') : (o.ver ? '✔ ' + esc(tr('tVerOk', { n: o.ver.ok })) : esc(tr('tNoVer')))}</p>
 ${I.codeDone ? `<div class="row-btns"><button class="btn" data-act="tverify" data-a="${esc(k)}">🔍 ${tr('tVerify')}</button></div>` : ''}`;
 }
+/* efekty kształcenia (podstawa programowa INF.04 – programowanie aplikacji mobilnych) */
+const EKS = [
+  ['1', { pl: 'wykorzystuje środowisko programistyczne dla aplikacji mobilnych', en: 'uses a development environment for mobile apps' }, true],
+  ['1.1', { pl: 'dobiera środowisko programistyczne do określonych zadań i języka programowania (np. Visual Studio, Android Studio, XCode)', en: 'chooses a development environment for given tasks and a programming language (e.g. Visual Studio, Android Studio, XCode)' }],
+  ['1.2', { pl: 'stosuje środowiska IDE, RAD', en: 'uses IDE and RAD environments' }],
+  ['1.3', { pl: 'rozpoznaje narzędzia wykorzystywane w procesie tworzenia aplikacji mobilnych', en: 'recognises the tools used in building mobile apps' }],
+  ['2', { pl: 'programuje aplikacje mobilne', en: 'programs mobile apps' }, true],
+  ['2.1', { pl: 'programuje aplikacje w jednym z systemów mobilnych: iOS lub Android', en: 'programs apps for one mobile system: iOS or Android' }],
+  ['2.2', { pl: 'stosuje języki programowania dedykowane dla aplikacji mobilnych na systemach iOS lub Android: Objective-C lub Swift lub Java lub C#', en: 'uses programming languages for mobile apps on iOS or Android: Objective-C, Swift, Java or C#' }],
+  ['2.3', { pl: 'programuje przechowywanie danych i preferencji użytkownika w aplikacjach mobilnych', en: 'programs storing data and user preferences in mobile apps' }],
+  ['2.4', { pl: 'identyfikuje elementy UI aplikacji mobilnej (przyciski, nawigacja, okna dialogowe, listy, formularze, paski narzędziowe, grafika, animacje, dźwięk)', en: 'identifies mobile UI elements (buttons, navigation, dialogs, lists, forms, toolbars, graphics, animations, sound)' }],
+  ['2.5', { pl: 'programuje interfejs użytkownika za pomocą języka XAML (w Androidzie: XML)', en: 'programs the user interface in XAML (on Android: XML)' }],
+  ['2.6', { pl: 'programuje aplikacje mobilne przy wykorzystaniu elementów UI', en: 'programs mobile apps using UI elements' }],
+  ['2.7', { pl: 'programuje proste aplikacje mobilne typu zegar, powiadamianie, kalendarz, formularz, lokalizacja (system nawigacji satelitarnej)', en: 'programs simple mobile apps such as a clock, notifications, a calendar, a form, location (satellite navigation)' }],
+  ['2.8', { pl: 'pobiera i wysyła dane z lub do internetu dla aplikacji mobilnej', en: 'downloads and sends data from or to the internet for a mobile app' }],
+  ['2.9', { pl: 'programuje aplikację mobilną korzystającą z bazy danych', en: 'programs a mobile app using a database' }],
+  ['2.10', { pl: 'tworzy aplikacje dostosowane do danej platformy mobilnej (np. system Android smartfon, system Android Tablet, IPAD IPhone)', en: 'builds apps adapted to a mobile platform (e.g. an Android phone, an Android tablet, iPad, iPhone)' }],
+  ['2.11', { pl: 'uruchamia aplikacje mobilne', en: 'runs mobile apps' }],
+  ['2.12', { pl: 'przygotowuje aplikacje do publikacji w sklepie', en: 'prepares apps for publishing in a store' }],
+];
+function ekTable(C, list) {
+  const lg = S.lang === 'en' ? 'en' : 'pl';
+  const rows = EKS.map(([code, txt, head]) => {
+    if (head) return `<tr class="ekhead"><td><b>${code})</b></td><td colspan="3"><b>${esc(txt[lg])}</b></td></tr>`;
+    const idx = C.map((ch, i) => ((ch.ek || []).includes(code) ? i : -1)).filter(i => i >= 0);
+    const p = list.length && idx.length ? list.reduce((a, x) => a + idx.reduce((b, i) => b + x.s.chs[i], 0) / idx.length, 0) / list.length : 0;
+    return `<tr><td>${code}</td><td class="wrap">${esc(txt[lg])}</td><td class="wrap muted">${idx.map(i => `<span title="${esc(chName(C[i]))}">${chIcon(C[i])} ${i + 1}</span>`).join(' ')}</td><td>${idx.length ? `<span class="heat" style="background:${heatColor(p)}">${Math.round(p * 100)}</span>` : '–'}</td></tr>`;
+  }).join('');
+  return `<div class="tscroll"><table class="tbl skills"><thead><tr><th>#</th><th>${tr('tSkills')}</th><th>${W().ch}</th><th>%</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 /* re-run the student's code from the progress file with the same checks the app uses */
 async function verifyCode(t, src) {
-  if (typeof src !== 'string' || !engine()) return false;
-  try { const x = sec(t); const r = t.kind === 'fn' ? await KCheck.fnTask(KA, t, src, S.course, E, x.exp, S.lang) : await KCheck.progTask(t, src, S.course, E, x.exp, KA.FILE[S.course]); return r.ok; } catch (e) { return false; }
+  if (!src || typeof src !== 'object' || !window.KD) return false;
+  try { const r = await KD.check(src, S.course, t.steps || [], {}); return !!r.pass; } catch (e) { return false; }
 }
 async function verifyStudent(k) {
   const o = T.students[k]; if (!o) return; const ix = taskIndex(); let ok = 0, bad = 0;
@@ -121,7 +151,7 @@ ${list.map(({ k, o, s }) => `<tr><td><b>${esc(o.name)}</b></td><td>${esc(o.cls |
 ${hard.length ? `<div class="projlist">${hard.map(([id, a]) => { const I = tinfo[id]; return `<div class="proj" style="cursor:default"><span class="pi" style="background:${heatColor(1 - a.fail / a.att)}">${TICO(I.t)}</span><span style="flex:1;min-width:0"><span class="pn">${esc(strip(I.t.q)).slice(0, 110)}</span><br><span class="pp">${I.ci + 1}.${I.li + 1} ${esc(I.L.title)} · ${tr('tFails', { n: a.fail + '/' + a.att })}</span></span></div>`; }).join('')}</div>` : `<p class="muted">${tr('tNone')}</p>`}
 
 <h2 style="margin-top:20px">🎓 ${tr('tSkills')}</h2><p class="muted">${tr('tSkillsD')}</p>
-<div class="tscroll"><table class="tbl skills"><thead><tr><th>#</th><th>${W().ch}</th><th>${tr('tSkills')}</th><th>%</th></tr></thead><tbody>${C.map((ch, i) => { const p = list.length ? list.reduce((a, x) => a + x.s.chs[i], 0) / list.length : 0; return `<tr><td>${i + 1}</td><td>${chIcon(ch)} ${esc(chName(ch))}</td><td class="wrap">${esc(ch.outcomes || ch.topic)}</td><td><span class="heat" style="background:${heatColor(p)}">${Math.round(p * 100)}</span></td></tr>`; }).join('')}</tbody></table></div>
+${ekTable(C, list)}
 ` : `<div class="readme">${capy({ size: 90, mood: 'think' })}<p>${tr('tEmpty')}</p></div>`}</div>`;
 }
 function studentDetails(k) {
@@ -136,7 +166,7 @@ function studentDetails(k) {
 async function addStudentCodes(texts) {
   let ok = 0, bad = 0;
   for (const tx of texts) {
-    const parts = tx.match(/KAPIALGO1\.[pz]\.[0-9a-f]{8}\.[A-Za-z0-9_\-\s]+?(?=KAPIALGO1\.|$)/g) || [];
+    const parts = tx.match(new RegExp(PFX + '\\.[pz]\\.[0-9a-f]{8}\\.[A-Za-z0-9_\\-\\s]+?(?=' + PFX + '\\.|$)', 'g')) || [];
     if (!parts.length) { if (tx.trim()) bad++; continue; }
     for (const p of parts) {
       try { const o = await decodeProgress(p); o.stage = normStage(o.stage); const k = o.course + '|' + (o.name || '?') + '|' + (o.cls || '') + '|' + (o.created || 0); const old = T.students[k]; if (!old || old.ts <= o.ts) T.students[k] = o; ok++; } catch (e) { bad++; }
