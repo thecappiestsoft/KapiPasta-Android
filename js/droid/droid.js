@@ -212,7 +212,7 @@ function status(from, lang) {
   return { ok: true };
 }
 KD.status = () => status(KD.runFrom || 0, KD.curLang);
-function clearPrefs() { try { const rt = E.rt; if (rt && rt.prefStore) rt.prefStore = {}; } catch (e) { } try { Object.keys(localStorage).filter(k => /^cc\.prefs|^cc\.sp\./.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { } }
+function clearPrefs() { try { const rt = E.rt; if (rt && rt.prefStore) rt.prefStore = {}; } catch (e) { } try { Object.keys(localStorage).filter(k => /^cc\.prefs|^cc\.sp\.|^cc\.db\./.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { } }
 
 /* ---------- sterowanie (kroki testu) ---------- */
 const screenEl = () => { const act = E.rt && E.rt.top && E.rt.top(); return act && act.screen ? act.screen : E.apps; };

@@ -109,7 +109,7 @@ ${WARN('<b>Screen rotation</b> (and e.g. a language change) <b>destroys the acti
         FILL(2, T('Uzupełnij metodę wywoływaną, gdy aktywność przestaje być widoczna.', 'Fill in the method called when the activity is no longer visible.'), APP({ xml: X7, kt: KACT({ create: '', methods: 'override fun __{onStop}__() {\n    super.onStop()\n    Log.d("Kapi", "«niewidoczna|hidden»")\n}' }), java: JACT({ create: '', methods: '@Override\nprotected void __{onStop}__() {\n    super.onStop();\n    Log.d("Kapi", "«niewidoczna|hidden»");\n}' }) }),
           T('onStop – aktywność nie jest już widoczna.', 'onStop – the activity is no longer visible.'), { steps: [['home'], ['log', '«niewidoczna|hidden»']] }),
         CODE(2, T('Dopisz onResume, które zapisze w Logcat (Log.d, tag „Kapi”) tekst „Wracam!”.', 'Add onResume writing “I’m back!” to Logcat (Log.d, tag “Kapi”).'), APP({ xml: X7, kt: KACT({ methods: '⟦override fun onResume() {\n    super.onResume()\n    Log.d("Kapi", "«Wracam!|I’m back!»")\n}⟧' }), java: JACT({ methods: '⟦@Override\nprotected void onResume() {\n    super.onResume();\n    Log.d("Kapi", "«Wracam!|I’m back!»");\n}⟧' }) }),
-          [['log', '«Wracam!|I’m back!»'], ['home'], ['resume'], ['log', '«Wracam!|I’m back!»']], { file: KJ('MainActivity.kt', 'MainActivity.java') }),
+          [['log', '«Wracam!|I’m back!»'], ['home'], ['resume'], ['log', '«Wracam!|I’m back!»']], { file: 'MainActivity.kt' }),
       ],
     }),
     LES('sn-bundle', T('Zapisywanie stanu: onSaveInstanceState', 'Saving state: onSaveInstanceState'), {
@@ -218,7 +218,7 @@ ${TABLE(['', 'Bundle', 'ViewModel', 'SharedPreferences'], [['rotation', '✔', '
         FILL(2, KJ(T('Uzupełnij delegat tworzący ViewModel.', 'Fill in the delegate creating the ViewModel.'), T('Uzupełnij klasę, która dostarcza ViewModel.', 'Fill in the class that provides the ViewModel.')), APP({ xml: X7, kt: A7_VM.kt['MainActivity.kt'].replace('by viewModels()', 'by __{viewModels}__()'), java: A7_VM.java['MainActivity.java'].replace('new ViewModelProvider(this)', 'new __{ViewModelProvider}__(this)'), ktFiles: { 'LicznikVM.kt': A7_VM.kt['LicznikVM.kt'] }, javaFiles: { 'LicznikVM.java': A7_VM.java['LicznikVM.java'] } }),
           T('To on pilnuje, by po obrocie dostać ten sam obiekt.', 'It ensures the same object is returned after rotation.'), { steps: [['click', 'btnPlus'], ['rotate'], ['text', 'tvLicznik', '1']] }),
         CODE(3, T('Przenieś licznik do ViewModelu: dopisz pole licznik w klasie LicznikVM.', 'Move the counter to the ViewModel: add the licznik field to LicznikVM.'), APP({ xml: X7, kt: A7_VM.kt['MainActivity.kt'], java: A7_VM.java['MainActivity.java'], ktFiles: { 'LicznikVM.kt': fileK('class LicznikVM : ViewModel() {\n⟦    var licznik = 0⟧\n}') }, javaFiles: { 'LicznikVM.java': fileJ('public class LicznikVM extends ViewModel {\n⟦    int licznik = 0;⟧\n}') } }),
-          [['click', 'btnPlus'], ['click', 'btnPlus'], ['rotate'], ['text', 'tvLicznik', '2']], { file: KJ('LicznikVM.kt', 'LicznikVM.java') }),
+          [['click', 'btnPlus'], ['click', 'btnPlus'], ['rotate'], ['text', 'tvLicznik', '2']], { file: 'LicznikVM.kt' }),
       ],
     }),
     LES('sn-prefs', T('SharedPreferences: ustawienia użytkownika', 'SharedPreferences: user settings'), {
