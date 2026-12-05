@@ -181,6 +181,7 @@ KD.run = async function (files, lang, opts) {
   Math.random = KD_RANDOM;
   KD.media = {};
   if (KD.netReset) KD.netReset();
+  if (KD.sysReset) KD.sysReset();
   if (LOG.length > 600) LOG.length = 0;
   const from = LOG.length; KD.runFrom = from;
   if (errors.length) {
@@ -269,6 +270,9 @@ const ACT = {
   async restart() { E.processRestart(); await settle(120); },
   async home() { E.goHome && E.goHome(); await settle(60); },
   async resume() { E.resumeUserApp && E.resumeUserApp(); await settle(60); },
+  async clock(iso) { KD.clockAt = { t: new Date(iso).getTime(), p: performance.now() }; },
+  async pickDate(y, m, d) { const p = (KD.pickers || []).filter(x => x.kType === 'DatePickerDialog').pop(); if (!p) throw new StepErr(msg('dlg', '')); document.querySelectorAll('.kd-emu .emu-scrim').forEach(x => x.remove()); p.pick(y, m - 1, d); await settle(); },
+  async pickTime(h, mi) { const p = (KD.pickers || []).filter(x => x.kType === 'TimePickerDialog').pop(); if (!p) throw new StepErr(msg('dlg', '')); document.querySelectorAll('.kd-emu .emu-scrim').forEach(x => x.remove()); p.pick(h, mi); await settle(); },
   async seed(n) { let t = (n >>> 0) || 1; Math.random = () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), t | 1); r ^= r + Math.imul(r ^ (r >>> 7), r | 61); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; },
   async wait(ms) { await settle(ms); },
   async dialog(which) { const d = dialogEl(); if (!d) throw new StepErr(msg('noDlg')); const b = d.querySelector(`.dlg-buttons button.${which || 'positive'}`) || [...d.querySelectorAll('.dlg-buttons button')].find(x => x.textContent.trim() === which); if (!b) throw new StepErr(msg('noDlg')); b.click(); await settle(60); },
@@ -309,6 +313,9 @@ const EXPECT = {
   image(id, name) { const g = imgOf(id); if (g !== name) throw new StepErr(msg('val', id, '@drawable/' + name, g ? '@drawable/' + g : '—')); },
   res(type, name, v) { const R = E.rt && E.rt.res ? E.rt.res() : null; const g = R && R.values[type] ? R.values[type][name] : undefined; if (String(g).toLowerCase() !== String(v).toLowerCase()) throw new StepErr(msg('val', '@' + type + '/' + name, v, g === undefined ? '—' : g)); },
   media(name, prop, v) { const st = (KD.media || {})[name]; const g = st ? st[prop] : undefined; if (String(g) !== String(v)) throw new StepErr(msg('val', name + '.' + prop, v, g === undefined ? '—' : g)); },
+  notif(sub) { const n = (KD.notifs || []).filter(x => x.active).map(x => x.title + ': ' + x.text); if (!n.some(x => x.includes(sub))) throw new StepErr(msg('val', '🔔', sub, n.join(' | ') || '—')); },
+  noNotif() { const n = (KD.notifs || []).filter(x => x.active); if (n.length) throw new StepErr(msg('val', '🔔', '—', n.map(x => x.title).join(' | '))); },
+  intent(act, data) { const l = (KD.intents || []).slice(-1)[0]; const g = l ? (l.action + ' ' + l.data + (l.text ? ' ' + l.text : '')) : ''; if (!l || !l.action.includes(act) || (data && !(l.data + ' ' + l.text).includes(data))) throw new StepErr(msg('val', 'Intent', act + (data ? ' ' + data : ''), g || '—')); },
   pos(a, rel, b) {
     const ra = need(a).getBoundingClientRect(), rb = need(b).getBoundingClientRect(), t = 2;
     const ok = rel === 'below' ? ra.top >= rb.bottom - t : rel === 'above' ? ra.bottom <= rb.top + t : rel === 'rightOf' ? ra.left >= rb.right - t : rel === 'leftOf' ? ra.right <= rb.left + t : false;
@@ -364,6 +371,12 @@ function describe(s) {
     case 'ratio': return pl ? `${s[4] === 'h' ? 'wysokość' : 'szerokość'} ${a} = ${s[3]}× ${b}` : `${s[4] === 'h' ? 'height' : 'width'} ${a} = ${s[3]}× ${b}`;
     case 'res': return `@${a}/${b} = ${s[3]}`;
     case 'media': return `${a}: ${b} = ${s[3]}`;
+    case 'notif': return pl ? `powiadomienie: ${q(a)}` : `notification: ${q(a)}`;
+    case 'noNotif': return pl ? 'brak powiadomień' : 'no notifications';
+    case 'intent': return `Intent ${a}${b ? ' ' + q(b) : ''}`;
+    case 'clock': return pl ? `zegar: ${a}` : `clock: ${a}`;
+    case 'pickDate': return pl ? `wybierz datę ${s[3]}.${b}.${a}` : `pick the date ${a}-${b}-${s[3]}`;
+    case 'pickTime': return pl ? `wybierz godzinę ${a}:${String(b).padStart(2, '0')}` : `pick the time ${a}:${String(b).padStart(2, '0')}`;
     case 'image': return `${a} = @drawable/${b}`;
     case 'seed': return pl ? `(losowanie: ziarno ${a})` : `(random: seed ${a})`;
     case 'logIs': return `Logcat = ${q(a)}`;
@@ -416,6 +429,8 @@ KD.readOut = function (what) {
   if (what === 'log') { const l = LOG.slice(KD.runFrom || 0).filter(e => !SYS_TAG.test(e.tag)); return l.map(e => e.msg).join('\n'); }
   if (what === 'dialog') { const d = dialogEl(); return d ? norm(d.innerText) : ''; }
   if (what === 'activity') { const act = E.rt && E.rt.top && E.rt.top(); return act ? act.name : ''; }
+  if (what === 'notif') { const n = (KD.notifs || []).filter(x => x.active).slice(-1)[0]; return n ? n.title + ': ' + n.text : ''; }
+  if (what === 'intent') { const l = (KD.intents || []).slice(-1)[0]; return l ? (l.action.replace('android.intent.action.', '') + ' ' + (l.data || l.text)).trim() : ''; }
   const mm = /^media:(\w+)\.(\w+)$/.exec(what);
   if (mm) { const st = (KD.media || {})[mm[1]]; return st && st[mm[2]] !== undefined ? String(st[mm[2]]) : ''; }
   const mi = /^img:(\w+)$/.exec(what);
