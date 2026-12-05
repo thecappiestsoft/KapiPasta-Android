@@ -1,5 +1,6 @@
 /* Weryfikacja treści w emulatorze (wywoływane przez tools/verify.py). VERIFY(jobs) -> wyniki w tej samej kolejności. */
 window.VERIFY = async function (jobs) {
+  KD.silent = true;
   const out = [];
   for (const j of jobs) {
     let r;

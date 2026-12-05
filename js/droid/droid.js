@@ -34,7 +34,7 @@ const M = {
     prog: (id, e, g) => `${id}: the slider/bar value should be ${e}, it is ${g}`, val: (w, e, g) => `${w}: expected ${e}, got ${g}`, layout: (a, b) => `${a} should be ${b}`, ok: 'OK' }
 };
 const KD_RANDOM = Math.random;
-const SYS_TAG = /^(ActivityManager|ActivityTaskManager|Zygote|Toast|AndroidRuntime|Choreographer)$/;
+const SYS_TAG = /^(ActivityManager|ActivityTaskManager|Zygote|Toast|AndroidRuntime|Choreographer|MediaPlayer|ToneGenerator)$/;
 const msg = (k, ...a) => { const f = (M[L()] || M.pl)[k]; return typeof f === 'function' ? f(...a) : f; };
 
 /* ---------- projekt ---------- */
@@ -179,6 +179,7 @@ KD.run = async function (files, lang, opts) {
   if (E.rt && E.rt.running) E.stop(true);
   STATE = { compile: null, crash: null };
   Math.random = KD_RANDOM;
+  KD.media = {};
   if (LOG.length > 600) LOG.length = 0;
   const from = LOG.length; KD.runFrom = from;
   if (errors.length) {
@@ -306,6 +307,7 @@ const EXPECT = {
   // element w pliku układu: ['xml', 'Button', { id: 'btnOk', text: 'OK' }] – atrybuty bez prefiksu android:, id bez @+id/
   image(id, name) { const g = imgOf(id); if (g !== name) throw new StepErr(msg('val', id, '@drawable/' + name, g ? '@drawable/' + g : '—')); },
   res(type, name, v) { const R = E.rt && E.rt.res ? E.rt.res() : null; const g = R && R.values[type] ? R.values[type][name] : undefined; if (String(g).toLowerCase() !== String(v).toLowerCase()) throw new StepErr(msg('val', '@' + type + '/' + name, v, g === undefined ? '—' : g)); },
+  media(name, prop, v) { const st = (KD.media || {})[name]; const g = st ? st[prop] : undefined; if (String(g) !== String(v)) throw new StepErr(msg('val', name + '.' + prop, v, g === undefined ? '—' : g)); },
   pos(a, rel, b) {
     const ra = need(a).getBoundingClientRect(), rb = need(b).getBoundingClientRect(), t = 2;
     const ok = rel === 'below' ? ra.top >= rb.bottom - t : rel === 'above' ? ra.bottom <= rb.top + t : rel === 'rightOf' ? ra.left >= rb.right - t : rel === 'leftOf' ? ra.right <= rb.left + t : false;
@@ -360,6 +362,7 @@ function describe(s) {
     case 'pos': return pl ? `${a} ${({ below: 'pod', above: 'nad', rightOf: 'na prawo od', leftOf: 'na lewo od' })[b]} ${s[3]}` : `${a} ${({ below: 'below', above: 'above', rightOf: 'right of', leftOf: 'left of' })[b]} ${s[3]}`;
     case 'ratio': return pl ? `${s[4] === 'h' ? 'wysokość' : 'szerokość'} ${a} = ${s[3]}× ${b}` : `${s[4] === 'h' ? 'height' : 'width'} ${a} = ${s[3]}× ${b}`;
     case 'res': return `@${a}/${b} = ${s[3]}`;
+    case 'media': return `${a}: ${b} = ${s[3]}`;
     case 'image': return `${a} = @drawable/${b}`;
     case 'seed': return pl ? `(losowanie: ziarno ${a})` : `(random: seed ${a})`;
     case 'logIs': return `Logcat = ${q(a)}`;
@@ -412,6 +415,8 @@ KD.readOut = function (what) {
   if (what === 'log') { const l = LOG.slice(KD.runFrom || 0).filter(e => !SYS_TAG.test(e.tag)); return l.map(e => e.msg).join('\n'); }
   if (what === 'dialog') { const d = dialogEl(); return d ? norm(d.innerText) : ''; }
   if (what === 'activity') { const act = E.rt && E.rt.top && E.rt.top(); return act ? act.name : ''; }
+  const mm = /^media:(\w+)\.(\w+)$/.exec(what);
+  if (mm) { const st = (KD.media || {})[mm[1]]; return st && st[mm[2]] !== undefined ? String(st[mm[2]]) : ''; }
   const mi = /^img:(\w+)$/.exec(what);
   if (mi) return imgOf(mi[1]);
   if (mi) { try { EXPECT.image(mi[1], '\u0000'); } catch (e) { const g = /@drawable\/(\w+)\s*$/.exec(e.message) || /@drawable\/(\w+)[^@]*$/.exec(e.message); return g ? g[1] : ''; } return ''; }
