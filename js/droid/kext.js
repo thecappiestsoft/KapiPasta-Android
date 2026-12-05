@@ -216,3 +216,11 @@ var KD_qualDirs, KD_openMenu, KD_rotate;
   E.restart = function () { if (E.rt && E.rt.running && E.rt.top && E.rt.top() && E.rt.recreateTop) { E.rt.recreateTop(); return; } return _re.call(E); };
   E.processRestart = function () { E.stop(true); E.run(); };
 })();
+
+/* wagi w LinearLayout: przy 0dp wolne miejsce dzielone dokładnie w proporcji wag (padding wewnątrz, jak w Androidzie) */
+(function () {
+  if (typeof document === 'undefined') return;
+  const st = document.createElement('style');
+  st.textContent = '.kd-emu .v[style*=" 1 0px"]{padding-left:0!important;padding-right:0!important}';
+  (document.head || document.documentElement).appendChild(st);
+})();

@@ -21,14 +21,14 @@ const M = {
   pl: { noView: id => `Na ekranie nie ma widoku o id „${id}”`, expText: (id, e, g) => `${id}: oczekiwano „${e}”, jest „${g}”`, hasText: (id, e, g) => `${id}: tekst powinien zawierać „${e}”, jest „${g}”`,
     toast: (e, g) => `Oczekiwano komunikatu Toast „${e}”` + (g.length ? `, pokazano: ${g.map(x => '„' + x + '”').join(', ')}` : ', nie pokazano żadnego'), noToast: g => `Nie powinno być komunikatu Toast, a pokazano „${g}”`,
     vis: (id, e) => `${id} powinien być ${e ? 'widoczny' : 'niewidoczny'}`, en: (id, e) => `${id} powinien być ${e ? 'aktywny' : 'nieaktywny (enabled = false)'}`, chk: (id, e) => `${id} powinien być ${e ? 'zaznaczony' : 'niezaznaczony'}`,
-    count: (id, e, g) => `${id}: lista powinna mieć ${e} elementów, ma ${g}`, act: (e, g) => `Na ekranie powinna być aktywność ${e}, jest ${g || 'brak'}`, log: e => `W Logcat brak wpisu z „${e}”`, logIs: (e, g) => `Logcat powinien zawierać dokładnie:\n${e}\nzawiera:\n${g}`,
+    count: (id, e, g) => `${id}: lista powinna mieć ${e} elementów, ma ${g}`, act: (e, g) => `Na ekranie powinna być aktywność ${e}, jest ${g || 'brak'}`, log: e => `W Logcat brak wpisu z „${e}”`, pos: (a, r, b) => `${a} powinien być ${({ below: 'pod', above: 'nad', rightOf: 'na prawo od', leftOf: 'na lewo od' })[r]} ${b}`, ratio: (a, b, r, g, d) => `${d === 'h' ? 'Wysokość' : 'Szerokość'} ${a} powinna być ${r}× ${b}, jest ${g}×`, logIs: (e, g) => `Logcat powinien zawierać dokładnie:\n${e}\nzawiera:\n${g}`,
     type: (id, e, g) => `${id} powinien być typu ${e}, jest ${g}`, attr: (id, a, e, g) => `${id}: atrybut ${a} powinien mieć wartość „${e}”, jest „${g === null ? 'brak' : g}”`, dlg: e => `Powinno być okno dialogowe` + (e ? ` z tekstem „${e}”` : ''),
     noDlg: 'Nie ma okna dialogowego do kliknięcia', crash: (t, m) => `Aplikacja uległa awarii: ${t}: ${m}`, compile: 'Błąd kompilacji', notRunning: 'Aplikacja nie działa', noItem: (id, n) => `${id}: brak elementu listy nr ${n}`,
     prog: (id, e, g) => `${id}: wartość suwaka/paska powinna wynosić ${e}, jest ${g}`, val: (w, e, g) => `${w}: oczekiwano ${e}, jest ${g}`, layout: (a, b) => `${a} powinien być ${b}`, ok: 'OK' },
   en: { noView: id => `There is no view with id “${id}” on the screen`, expText: (id, e, g) => `${id}: expected “${e}”, got “${g}”`, hasText: (id, e, g) => `${id}: text should contain “${e}”, got “${g}”`,
     toast: (e, g) => `Expected the Toast “${e}”` + (g.length ? `, shown: ${g.map(x => '“' + x + '”').join(', ')}` : ', none was shown'), noToast: g => `No Toast expected, but “${g}” was shown`,
     vis: (id, e) => `${id} should be ${e ? 'visible' : 'hidden'}`, en: (id, e) => `${id} should be ${e ? 'enabled' : 'disabled (enabled = false)'}`, chk: (id, e) => `${id} should be ${e ? 'checked' : 'unchecked'}`,
-    count: (id, e, g) => `${id}: the list should have ${e} items, it has ${g}`, act: (e, g) => `Activity ${e} should be on screen, it is ${g || 'none'}`, log: e => `No Logcat entry with “${e}”`, logIs: (e, g) => `Logcat should contain exactly:\n${e}\nit contains:\n${g}`,
+    count: (id, e, g) => `${id}: the list should have ${e} items, it has ${g}`, act: (e, g) => `Activity ${e} should be on screen, it is ${g || 'none'}`, log: e => `No Logcat entry with “${e}”`, pos: (a, r, b) => `${a} should be ${({ below: 'below', above: 'above', rightOf: 'to the right of', leftOf: 'to the left of' })[r]} ${b}`, ratio: (a, b, r, g, d) => `The ${d === 'h' ? 'height' : 'width'} of ${a} should be ${r}× ${b}, it is ${g}×`, logIs: (e, g) => `Logcat should contain exactly:\n${e}\nit contains:\n${g}`,
     type: (id, e, g) => `${id} should be a ${e}, it is ${g}`, attr: (id, a, e, g) => `${id}: attribute ${a} should be “${e}”, it is “${g === null ? 'missing' : g}”`, dlg: e => `A dialog should be shown` + (e ? ` with the text “${e}”` : ''),
     noDlg: 'There is no dialog to click', crash: (t, m) => `The app crashed: ${t}: ${m}`, compile: 'Compilation error', notRunning: 'The app is not running', noItem: (id, n) => `${id}: there is no list item ${n}`,
     prog: (id, e, g) => `${id}: the slider/bar value should be ${e}, it is ${g}`, val: (w, e, g) => `${w}: expected ${e}, got ${g}`, layout: (a, b) => `${a} should be ${b}`, ok: 'OK' }
@@ -293,6 +293,15 @@ const EXPECT = {
   // pole/zmienna aplikacji (np. ['field', 'licznik', 3]) – odczyt z obiektu aktywności
   field(name, v) { const act = E.rt && E.rt.top && E.rt.top(); const o = act && act.obj; const g = o && o.fields ? o.fields.get(name) : undefined; const gs = CC.kotlin.kStr(g); if (gs !== String(v)) throw new StepErr(msg('val', name, v, gs)); },
   // element w pliku układu: ['xml', 'Button', { id: 'btnOk', text: 'OK' }] – atrybuty bez prefiksu android:, id bez @+id/
+  pos(a, rel, b) {
+    const ra = need(a).getBoundingClientRect(), rb = need(b).getBoundingClientRect(), t = 2;
+    const ok = rel === 'below' ? ra.top >= rb.bottom - t : rel === 'above' ? ra.bottom <= rb.top + t : rel === 'rightOf' ? ra.left >= rb.right - t : rel === 'leftOf' ? ra.right <= rb.left + t : false;
+    if (!ok) throw new StepErr(msg('pos', a, rel, b));
+  },
+  ratio(a, b, r, dim) {
+    const k = dim === 'h' ? 'height' : 'width', ga = need(a).getBoundingClientRect()[k], gb = need(b).getBoundingClientRect()[k];
+    const g = gb ? ga / gb : 0; if (Math.abs(g - r) > Math.max(0.08, r * 0.1)) throw new StepErr(msg('ratio', a, b, r, Math.round(g * 100) / 100, dim));
+  },
   xml(tag, attrs, file) {
     const act = E.rt && E.rt.top && E.rt.top(); const name = file || (act && act.layout) || 'activity_main';
     const p = CC.project.layoutPath(name.replace(/\.xml$/, '')); const txt = CC.project.files[p] || '';
@@ -335,6 +344,8 @@ function describe(s) {
     case 'count': return pl ? `${a}: ${b} elementów` : `${a}: ${b} items`;
     case 'activity': return pl ? `ekran ${a}` : `screen ${a}`;
     case 'log': return `Logcat: ${q(a)}`;
+    case 'pos': return pl ? `${a} ${({ below: 'pod', above: 'nad', rightOf: 'na prawo od', leftOf: 'na lewo od' })[b]} ${s[3]}` : `${a} ${({ below: 'below', above: 'above', rightOf: 'right of', leftOf: 'left of' })[b]} ${s[3]}`;
+    case 'ratio': return pl ? `${s[4] === 'h' ? 'wysokość' : 'szerokość'} ${a} = ${s[3]}× ${b}` : `${s[4] === 'h' ? 'height' : 'width'} ${a} = ${s[3]}× ${b}`;
     case 'logIs': return `Logcat = ${q(a)}`;
     case 'dialog?': return pl ? 'okno dialogowe' : 'dialog';
     case 'xml': return (pl ? 'układ: ' : 'layout: ') + a + (b && Object.keys(b).length ? ' ' + Object.entries(b).map(([k, v]) => k + '=' + q(v)).join(' ') : '');

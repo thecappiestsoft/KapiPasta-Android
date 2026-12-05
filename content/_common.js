@@ -93,8 +93,9 @@ function V(tag, attrs, kids) { // widok XML (bez xmlns – dodaje LAYOUT)
   if (!kids || !kids.length) return open + ' />';
   return open + '>\n' + kids.map(k => ind(k, 4)).join('\n\n') + `\n</${tag}>`;
 }
-function LAYOUT(root) { // dodaje nagłówek XML i przestrzeń nazw android
-  return '<?xml version="1.0" encoding="utf-8"?>\n' + root.replace(/^<(\w[\w.]*)/, `<$1 ${NS}`).replace(new RegExp(`^(<[\\w.]+ ${NS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\n\\s+`), '$1\n    ');
+function LAYOUT(root) { // dodaje nagłówek XML i przestrzeń nazw android (i app, gdy potrzebna)
+  const ns = NS + (/\sapp:/.test(root) ? '\n    xmlns:app="http://schemas.android.com/apk/res-auto"' : '');
+  return '<?xml version="1.0" encoding="utf-8"?>\n' + root.replace(/^<(\w[\w.]*)/, `<$1 ${ns}`).replace(new RegExp(`^(<[\\w.]+ ${NS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\n\\s+`), '$1\n    ');
 }
 // LinearLayout pionowy na cały ekran z odstępami (najczęstszy układ w przykładach)
 function COL(kids, attrs) { return LAYOUT(V('LinearLayout', Object.assign({ w: 'm', h: 'm', orientation: 'vertical', padding: '16dp' }, attrs || {}), kids)); }
