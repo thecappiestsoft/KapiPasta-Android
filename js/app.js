@@ -504,7 +504,7 @@ function frame(inner) {
   const tree = ob ? `<aside class="project ${V.drawer ? 'show' : ''}" id="proj">${treeHtml()}</aside>` : '';
   const kapi = ob ? `<aside class="kapi-panel"><div class="pane-title"><span><i class="cpy"></i> Kapi Assistant</span></div><div class="kp-body" id="kp">${kapiInner()}</div></aside>` : '';
   const main = `<div class="main-col">${ob ? tabsHtml() : ''}<div class="editor-scroll">${inner}</div></div>`;
-  const ws = `<div class="workspace">${main}${ob ? `<aside class="devices ${V.dev ? 'show' : ''}" id="devices"></aside><div class="vs-right">${tree}${kapi}</div>` : ''}</div>`;
+  const ws = `<div class="workspace">${tree}${main}${ob ? `<aside class="devices ${V.dev ? 'show' : ''}" id="devices"></aside>` : ''}${kapi}</div>`;
   return `<div id="ide">${titlebar}${vsTool}${ws}${statusHtml()}<footer><a href="https://cappysoft.pl" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${tr('footer')}</a></footer></div>`;
 }
 function fwLabel() { return CINFO[S.course].fw; }
