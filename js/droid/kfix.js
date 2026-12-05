@@ -74,3 +74,65 @@ IP.findFun = function (cls, name, n) {
   return f;
 };
 })();
+
+/* inner class: dostęp do pól i metod obiektu zewnętrznego (Java: niestatyczna klasa wewnętrzna) */
+(function () {
+const CC = window.CC, K = CC.kotlin, IP = K.Interpreter.prototype;
+const _callFn = IP.callFn;
+IP.callFn = function (fn, args, line) {
+  const st = this.__selfStack || (this.__selfStack = []);
+  const self = fn instanceof K.KFn ? fn.thisObj : null;
+  st.push(self);
+  try { return _callFn.call(this, fn, args, line); } finally { st.pop(); }
+};
+const _inst = IP.instantiate;
+IP.instantiate = function (cls, args, host, line, parentScope) {
+  if (!parentScope && cls && K.hasMod(cls.mods, 'inner')) {
+    const st = this.__selfStack || [];
+    for (let i = st.length - 1; i >= 0; i--) if (st[i] instanceof K.KObject) { const Sc = this.globals.constructor; parentScope = new Sc(this.globals, st[i]); break; }
+  }
+  return _inst.call(this, cls, args, host, line, parentScope);
+};
+})();
+
+/* tablice: arrayOfNulls, DoubleArray, BooleanArray, CharArray, LongArray, FloatArray z wartościami domyślnymi */
+(function () {
+const CC = window.CC, K = CC.kotlin, NF = K.NF, RP = CC.AndroidRuntime.prototype;
+const _bc = RP.builtinCall;
+RP.builtinCall = function (name, args, interp, line, targs) {
+  const n = args.length ? K.num(args[0]) : 0;
+  const init = args[1];
+  const fill = d => Array.from({ length: n }, (_, i) => (init ? interp.callFn(init, [i]) : d()));
+  switch (name) {
+    case 'arrayOfNulls': return Array.from({ length: n }, () => null);
+    case 'DoubleArray': case 'FloatArray': return fill(() => new K.KFloat(0));
+    case 'BooleanArray': return fill(() => false);
+    case 'CharArray': return fill(() => new K.KChar('\u0000'));
+    case 'LongArray': return fill(() => new K.KLong(0));
+    case 'ArrayList': case 'LinkedList': case 'ArrayDeque': case 'Vector': return Array.isArray(args[0]) ? args[0].slice() : args[0] instanceof Set ? [...args[0]] : [];
+    case 'HashMap': case 'LinkedHashMap': case 'TreeMap': case 'Hashtable': return args[0] instanceof Map ? new Map(args[0]) : new Map();
+    case 'HashSet': case 'LinkedHashSet': case 'TreeSet': return new Set(Array.isArray(args[0]) || args[0] instanceof Set ? args[0] : []);
+  }
+  return _bc.call(this, name, args, interp, line, targs);
+};
+})();
+
+/* styl Javy na widokach i obiektach Androida: getX() / isX() / setX(v) -> właściwości */
+(function () {
+const CC = window.CC, K = CC.kotlin, NF = K.NF, RP = CC.AndroidRuntime.prototype;
+const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+function patchProto(P) {
+  if (!P || P.__kdJava) return; P.__kdJava = true;
+  const _kc = P.kCall;
+  P.kCall = function (n, a, interp, targs, isSuper) {
+    const r = _kc.call(this, n, a, interp, targs, isSuper);
+    if (r !== NF) return r;
+    if (/^set[A-Z]/.test(n) && a && a.length === 1 && this.kSet) { const ok = this.kSet(lc(n.slice(3)), a[0]); if (ok !== NF && ok !== false) return undefined; }
+    if (/^get[A-Z]/.test(n) && (!a || !a.length) && this.kGet) { const v = this.kGet(lc(n.slice(3))); if (v !== NF) return v; }
+    if (/^is[A-Z]/.test(n) && (!a || !a.length) && this.kGet) { const v = this.kGet(n); if (v !== NF) return v; }
+    return NF;
+  };
+}
+const _pf = RP.proxyFor;
+RP.proxyFor = function (el, act) { const p = _pf.call(this, el, act); if (p) patchProto(Object.getPrototypeOf(p)); return p; };
+})();
