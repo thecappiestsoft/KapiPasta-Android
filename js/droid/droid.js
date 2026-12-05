@@ -377,6 +377,7 @@ KD.check = async function (files, lang, steps, opts) {
   opts = opts || {};
   // każde sprawdzenie zaczyna od tego samego urządzenia: telefon, pionowo, tryb jasny, język polski / angielski interfejsu
   if (!inited) { const h = document.createElement('div'); h.style.cssText = 'position:fixed;left:-5000px;top:0;width:420px;height:860px'; document.body.appendChild(h); KD.mount(h); }
+  if (E.state) { if (!KD.__state0) KD.__state0 = JSON.parse(JSON.stringify(E.state)); Object.assign(E.state, JSON.parse(JSON.stringify(KD.__state0))); }
   if (E.landscape || E.night || E.device !== 'medium' || E.locale !== (opts.locale || '')) { E.landscape = false; E.night = false; E.device = 'medium'; E.locale = opts.locale || ''; E.applyDevice(); }
   KD.curLang = lang;
   const r0 = await KD.run(files, lang, opts);

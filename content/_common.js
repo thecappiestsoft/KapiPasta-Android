@@ -51,7 +51,7 @@ var ind = (s, n) => String(s || '').replace(/^\n+|\s+$/g, '').split('\n').map(l 
 /* Aktywność w Kotlinie: { fields, create, methods, layout, name, extra (klasy poza aktywnością) } */
 function KACT(o) {
   const name = o.name || 'MainActivity', layout = o.layout || 'activity_main';
-  let b = `class ${name} : AppCompatActivity() {\n`;
+  let b = `class ${name} : AppCompatActivity()${o.impl ? ', ' + o.impl : ''} {\n`;
   if (o.fields) b += ind(o.fields, 4) + '\n\n';
   b += `    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(R.layout.${layout})\n`;
   if (o.create) b += ind(o.create, 8) + '\n';
@@ -63,7 +63,7 @@ function KACT(o) {
 }
 function JACT(o) {
   const name = o.name || 'MainActivity', layout = o.layout || 'activity_main';
-  let b = `public class ${name} extends AppCompatActivity {\n`;
+  let b = `public class ${name} extends AppCompatActivity${o.impl ? ' implements ' + o.impl : ''} {\n`;
   if (o.fields) b += ind(o.fields, 4) + '\n\n';
   b += `    @Override\n    protected void onCreate(Bundle savedInstanceState) {\n        super.onCreate(savedInstanceState);\n        setContentView(R.layout.${layout});\n`;
   if (o.create) b += ind(o.create, 8) + '\n';
