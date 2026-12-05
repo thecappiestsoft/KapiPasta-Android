@@ -224,3 +224,14 @@ var KD_qualDirs, KD_openMenu, KD_rotate;
   st.textContent = '.kd-emu .v[style*=" 1 0px"]{padding-left:0!important;padding-right:0!important}';
   (document.head || document.documentElement).appendChild(st);
 })();
+
+/* stałe android.content.res.Configuration */
+(function () {
+  const RP = CC.AndroidRuntime.prototype, NF = CC.kotlin.NF;
+  const CONF = { ORIENTATION_PORTRAIT: 1, ORIENTATION_LANDSCAPE: 2, ORIENTATION_UNDEFINED: 0, UI_MODE_NIGHT_MASK: 0x30, UI_MODE_NIGHT_YES: 0x20, UI_MODE_NIGHT_NO: 0x10, SCREENLAYOUT_SIZE_MASK: 0x0f, SCREENLAYOUT_SIZE_LARGE: 3, SCREENLAYOUT_SIZE_XLARGE: 4 };
+  const _b = RP.builtin;
+  RP.builtin = function (name, interp) {
+    if (name === 'Configuration') return { kType: 'Configuration', kGet: n => (n in CONF ? CONF[n] : NF), kCall: () => NF };
+    return _b.call(this, name, interp);
+  };
+})();

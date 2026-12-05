@@ -305,6 +305,7 @@ const EXPECT = {
   field(name, v) { const act = E.rt && E.rt.top && E.rt.top(); const o = act && act.obj; const g = o && o.fields ? o.fields.get(name) : undefined; const gs = CC.kotlin.kStr(g); if (gs !== String(v)) throw new StepErr(msg('val', name, v, gs)); },
   // element w pliku układu: ['xml', 'Button', { id: 'btnOk', text: 'OK' }] – atrybuty bez prefiksu android:, id bez @+id/
   image(id, name) { const g = imgOf(id); if (g !== name) throw new StepErr(msg('val', id, '@drawable/' + name, g ? '@drawable/' + g : '—')); },
+  res(type, name, v) { const R = E.rt && E.rt.res ? E.rt.res() : null; const g = R && R.values[type] ? R.values[type][name] : undefined; if (String(g).toLowerCase() !== String(v).toLowerCase()) throw new StepErr(msg('val', '@' + type + '/' + name, v, g === undefined ? '—' : g)); },
   pos(a, rel, b) {
     const ra = need(a).getBoundingClientRect(), rb = need(b).getBoundingClientRect(), t = 2;
     const ok = rel === 'below' ? ra.top >= rb.bottom - t : rel === 'above' ? ra.bottom <= rb.top + t : rel === 'rightOf' ? ra.left >= rb.right - t : rel === 'leftOf' ? ra.right <= rb.left + t : false;
@@ -358,6 +359,7 @@ function describe(s) {
     case 'log': return `Logcat: ${q(a)}`;
     case 'pos': return pl ? `${a} ${({ below: 'pod', above: 'nad', rightOf: 'na prawo od', leftOf: 'na lewo od' })[b]} ${s[3]}` : `${a} ${({ below: 'below', above: 'above', rightOf: 'right of', leftOf: 'left of' })[b]} ${s[3]}`;
     case 'ratio': return pl ? `${s[4] === 'h' ? 'wysokość' : 'szerokość'} ${a} = ${s[3]}× ${b}` : `${s[4] === 'h' ? 'height' : 'width'} ${a} = ${s[3]}× ${b}`;
+    case 'res': return `@${a}/${b} = ${s[3]}`;
     case 'image': return `${a} = @drawable/${b}`;
     case 'seed': return pl ? `(losowanie: ziarno ${a})` : `(random: seed ${a})`;
     case 'logIs': return `Logcat = ${q(a)}`;
@@ -373,6 +375,9 @@ KD.describe = describe;
    Zwraca { pass, results: [{ step, ok, msg }], err } */
 KD.check = async function (files, lang, steps, opts) {
   opts = opts || {};
+  // każde sprawdzenie zaczyna od tego samego urządzenia: telefon, pionowo, tryb jasny, język polski / angielski interfejsu
+  if (!inited) { const h = document.createElement('div'); h.style.cssText = 'position:fixed;left:-5000px;top:0;width:420px;height:860px'; document.body.appendChild(h); KD.mount(h); }
+  if (E.landscape || E.night || E.device !== 'medium' || E.locale !== (opts.locale || '')) { E.landscape = false; E.night = false; E.device = 'medium'; E.locale = opts.locale || ''; E.applyDevice(); }
   KD.curLang = lang;
   const r0 = await KD.run(files, lang, opts);
   const results = [];
