@@ -8,10 +8,11 @@ const CINFO = {
 // pola postępu trzymane osobno dla każdego kursu
 const PERK = ['xp', 'done', 'stars', 'badges', 'combo', 'bestCombo', 'codeRuns', 'sbRuns', 'drafts', 'proofs', 'time', 'away', 'clip', 'unlockedCh', 'grades', 'created', 'stage'];
 const PERDEF = () => ({ xp: 0, done: {}, stars: {}, badges: {}, combo: 0, bestCombo: 0, codeRuns: 0, sbRuns: 0, drafts: {}, proofs: {}, time: {}, away: {}, clip: {}, unlockedCh: [], grades: null, created: 0, stage: 1 });
-const DEF = Object.assign({ onboarded: false, name: '', cls: '', theme: 'robot', mode: null, lang: 'pl', sound: true, course: 'kt', cppfw: 'cppunit', per: {}, unlockAll: true, appMs: 0, clipA: { c: 0, p: 0 }, rc: {}, rcA: 0, leaves: 0, leaveMs: 0, streak: { last: '', n: 0 }, today: { d: '', xp: 0 }, lastSeen: 0 }, PERDEF());
+const DEF = Object.assign({ onboarded: false, name: '', cls: '', theme: 'robot', mode: null, lang: 'pl', sound: true, course: 'kt', cppfw: 'cppunit', per: {}, unlockAll: false, appMs: 0, clipA: { c: 0, p: 0 }, rc: {}, rcA: 0, leaves: 0, leaveMs: 0, streak: { last: '', n: 0 }, today: { d: '', xp: 0 }, lastSeen: 0 }, PERDEF());
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 let S = Object.assign(JSON.parse(JSON.stringify(DEF)), lsGet(LS) || {});
+if (!S.lockV) { S.unlockAll = false; S.lockV = 1; } // od wersji z blokadą działów: tematy odblokowuje postęp albo kod nauczyciela
 const THEMES = ['robot', 'mechanik', 'profesor'];
 const THICO = { robot: '🤖', mechanik: '🔧', profesor: '🎓' };
 if (!THEMES.includes(S.theme)) S.theme = 'robot';
@@ -252,7 +253,8 @@ function applyUnlockCode(code) {
   const names = course().filter(ch => r.ids.includes(ch.id)).map(ch => chName(ch));
   toast('🔓 ' + CINFO[r.cid].name + ': ' + (names.length ? tr('unlockOk', { list: names.join(', ') }) : tr('unlockNone')) + (r.grades ? '<br>📝 ' + tr('gradesFromCode', { list: [2, 3, 4, 5, 6].map(g => `${g}: ${Math.round(r.grades[g - 1] * 100)}%`).join(' · ') }) : ''), 5000); return true;
 }
-function unlocked() { return true; } // wszystkie tematy dostępne od początku
+/* dział jest dostępny, gdy: to pierwszy dział, nauczyciel go odblokował (kod/link), albo uczeń ukończył połowę poprzedniego */
+function unlocked(ci) { const C = course(); if (ci === 0 || !C[ci] || S.unlockAll || (S.unlockedCh || []).includes(C[ci].id)) return true; return chapProg(C[ci - 1]).p >= 0.5; }
 const LVT = k => 50 * k * (k + 1);
 function levelOf(xp) { let l = 0; while (xp >= LVT(l + 1)) l++; return { lv: l + 1, cur: xp - LVT(l), need: LVT(l + 1) - LVT(l) }; }
 const lvTitle = lv => W().lv[Math.min(lv - 1, 9)];
@@ -771,7 +773,6 @@ function settingsModal() {
     learn: `<label class="lbl">${tr('yourName')}</label><input class="inp" data-set="name" value="${esc(S.name)}" maxlength="30"><label class="lbl">${tr('yourClass')}</label><input class="inp" data-set="cls" value="${esc(S.cls)}" maxlength="12">
       <h3 style="margin-top:14px">${tr('chooseCourse')}</h3>${courseCards()}${cppFwChoices()}
       <h3 style="margin-top:14px">${tr('chooseStage')}</h3><div class="choices">${stageChoices()}</div>
-      <div class="switch"><span>${tr('unlockAll')}</span><input type="checkbox" data-set="unlockAll" ${S.unlockAll ? 'checked' : ''}></div>
       <h3 style="margin-top:14px">🔓 ${tr('unlockCode')}</h3><p class="muted" style="font-size:13px">${tr('unlockCodeD')}</p>
       <div class="row-btns"><input class="inp" id="ucode" placeholder="KAPI-…" style="max-width:260px;text-transform:uppercase" autocomplete="off"><button class="btn pri" data-act="unlockcode">${tr('apply')}</button></div>
       ${(S.unlockedCh || []).length ? `<p class="muted" style="font-size:13px">${tr('unlockNow')}: ${course().filter(ch => S.unlockedCh.includes(ch.id)).map(ch => esc(chName(ch))).join(', ')}</p>` : ''}${S.grades ? `<p class="muted" style="font-size:13px">📝 ${tr('gradesFromCode', { list: [2, 3, 4, 5, 6].map(g => `${g}: ${Math.round(S.grades[g - 1] * 100)}%`).join(' · ') })}</p>` : ''}`,
