@@ -213,7 +213,7 @@ for (const lg of LGS) OUT.kt[lg] && OUT.kt[lg].forEach((ch, ci) => ch.lessons.fo
 COURSE.forEach((ch, ci) => { if (ch.__skip) return; const n = ch.lessons.reduce((a, L) => a + L.tasks.length, 0); const lv = [1, 2, 3].map(l => ch.lessons.reduce((a, L) => a + L.tasks.filter(t => t.l === l).length, 0)); console.log(`${String(ci + 1).padStart(2)} ${ch.id.padEnd(14)} ${String(n).padStart(3)} zadań (poziomy ${lv.join('/')})`); if (n < 30) P(ch.id, `only ${n} tasks (< 30)`); });
 
 console.log(`${COURSE.length} działów · ${ntask} zadań · ${nex / CIDS.length / LGS.length} przykładów`);
-if (problems.length) { console.log('\nPROBLEMY (' + problems.length + '):'); problems.slice(0, 120).forEach(p => console.log(' - ' + p)); process.exit(1); }
+if (problems.length) { console.log('\nPROBLEMY (' + problems.length + '):'); problems.slice(0, 120).forEach(p => console.log(' - ' + p)); if (!opt('force')) process.exit(1); }
 if (CHECKONLY || ONLY) { console.log('OK (nothing written)'); process.exit(0); }
 if (FAST) { console.log('OK (--fast: nothing written)'); process.exit(0); }
 const data = { kt: OUT.kt, java: OUT.java };

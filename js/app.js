@@ -1,23 +1,21 @@
-/* ================= KapiPasta - Algorytmy ================= */
-const LS = 'kapialgo-v1', LST = 'kapialgo-teacher-v1';
-const COURSE_IDS = ['cpp', 'cs', 'py', 'java'];
+/* ================= KapiPasta - Android ================= */
+const LS = 'kapidroid-v1', LST = 'kapidroid-teacher-v1';
+const COURSE_IDS = ['kt', 'java'];
 const CINFO = {
-  cpp: { name: 'C++', ide: 'vs', ext: 'cpp', logo: 'C++', fw: 'C++14 · MSVC' },
-  cs: { name: 'C#', ide: 'vs', ext: 'cs', logo: 'C#', fw: '.NET 8 · konsola' },
-  py: { name: 'Python', ide: 'pycharm', ext: 'py', logo: 'Py', fw: 'Python 3' },
-  java: { name: 'Java', ide: 'intellij', ext: 'java', logo: 'J', fw: 'Java 17' },
+  kt: { name: 'Kotlin', ide: 'intellij', ext: 'kt', logo: 'K', fw: 'Kotlin 2.0 · Android 15 (API 35)' },
+  java: { name: 'Java', ide: 'intellij', ext: 'java', logo: 'J', fw: 'Java 17 · Android 15 (API 35)' },
 };
 // pola postępu trzymane osobno dla każdego kursu
 const PERK = ['xp', 'done', 'stars', 'badges', 'combo', 'bestCombo', 'codeRuns', 'sbRuns', 'drafts', 'proofs', 'time', 'away', 'clip', 'unlockedCh', 'grades', 'created', 'stage'];
 const PERDEF = () => ({ xp: 0, done: {}, stars: {}, badges: {}, combo: 0, bestCombo: 0, codeRuns: 0, sbRuns: 0, drafts: {}, proofs: {}, time: {}, away: {}, clip: {}, unlockedCh: [], grades: null, created: 0, stage: 1 });
-const DEF = Object.assign({ onboarded: false, name: '', cls: '', theme: 'bilety', mode: null, lang: 'pl', sound: true, course: 'py', cppfw: 'cppunit', per: {}, unlockAll: true, appMs: 0, clipA: { c: 0, p: 0 }, rc: {}, rcA: 0, leaves: 0, leaveMs: 0, streak: { last: '', n: 0 }, today: { d: '', xp: 0 }, lastSeen: 0 }, PERDEF());
+const DEF = Object.assign({ onboarded: false, name: '', cls: '', theme: 'robot', mode: null, lang: 'pl', sound: true, course: 'kt', cppfw: 'cppunit', per: {}, unlockAll: true, appMs: 0, clipA: { c: 0, p: 0 }, rc: {}, rcA: 0, leaves: 0, leaveMs: 0, streak: { last: '', n: 0 }, today: { d: '', xp: 0 }, lastSeen: 0 }, PERDEF());
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 let S = Object.assign(JSON.parse(JSON.stringify(DEF)), lsGet(LS) || {});
-const THEMES = ['bilety', 'odkrywca', 'plywak'];
-const THICO = { bilety: '🎫', odkrywca: '🧭', plywak: '🏊' };
-if (!THEMES.includes(S.theme)) S.theme = 'bilety';
-if (!COURSE_IDS.includes(S.course)) S.course = 'py';
+const THEMES = ['robot', 'mechanik', 'profesor'];
+const THICO = { robot: '🤖', mechanik: '🔧', profesor: '🎓' };
+if (!THEMES.includes(S.theme)) S.theme = 'robot';
+if (!COURSE_IDS.includes(S.course)) S.course = 'kt';
 const normStage = v => ([1, 2, 3].includes(+v) ? +v : 1);
 S.stage = normStage(S.stage);
 if (!S.mode) S.mode = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
@@ -36,18 +34,15 @@ function tr(k, p) {
 window.tr = tr;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const W = () => WORDS[S.theme][S.lang] || WORDS[S.theme].pl;
-const COURSE_DATA = window.COURSE || {}; const KAS_DATA = window.KAS || {}; try { delete window.COURSE; } catch (e) { window.COURSE = undefined; }
-/* dane kursu są wspólne dla 4 języków; pola zależne od kursu (pieczęć x, skróty odpowiedzi, komunikat błędu) są mapami
-   { cpp, cs, java, py } – tu składamy widok dla wybranego kursu. Id zadania = "<kurs>:<id>" (osobny postęp). */
+const COURSE_DATA = window.COURSE || {}; try { delete window.COURSE; } catch (e) { window.COURSE = undefined; }
+/* dane kursu: COURSE[kurs][język] (Kotlin i Java mają własny kod); id zadania = "<kurs>:<id>" (osobny postęp) */
 const COURSE_CACHE = {};
-const PER_COURSE = ['x', 'ah', 'ansh', 'lh', 'err'];
 function courseOf(cid) {
-  const lg = COURSE_DATA[S.lang] ? S.lang : 'pl'; const key = cid + '|' + lg; if (COURSE_CACHE[key]) return COURSE_CACHE[key];
-  const D = COURSE_DATA[lg] || [];
-  const C = D.map(ch => Object.assign({}, ch, { lessons: ch.lessons.map(L => Object.assign({}, L, { tasks: L.tasks.map(t => { const o = Object.assign({}, t, { id: cid + ':' + t.id, base: t.id, lg }); PER_COURSE.forEach(k => { if (t[k] && typeof t[k] === 'object' && !Array.isArray(t[k]) && t[k][cid] !== undefined) o[k] = t[k][cid]; }); return o; }) })) }));
+  const D0 = COURSE_DATA[cid] || {}; const lg = D0[S.lang] ? S.lang : 'pl'; const key = cid + '|' + lg; if (COURSE_CACHE[key]) return COURSE_CACHE[key];
+  const D = D0[lg] || [];
+  const C = D.map(ch => Object.assign({}, ch, { lessons: ch.lessons.map(L => Object.assign({}, L, { tasks: L.tasks.map(t => Object.assign({}, t, { id: cid + ':' + t.id, base: t.id, lg })) })) }));
   return (COURSE_CACHE[key] = C);
 }
-const kasOf = id => ((KAS_DATA[S.lang] || KAS_DATA.pl || {})[id]);
 const course = () => courseOf(S.course);
 const hasCourse = cid => courseOf(cid).length > 0;
 const sec = t => Seal.open(t);
@@ -62,7 +57,7 @@ function fname(ci, li, L) { // nazwa lekcji w drzewie projektu, kartach i ście�
 const chName = ch => ch.name[S.theme] || ch.name.neutral;
 const chIcon = ch => (typeof ch.icon === 'string' ? ch.icon : ch.icon[S.theme] || ch.icon.neutral || '📁');
 const projName = (ci, ch) => `${String(ci + 1).padStart(2, '0')}-${slug(ch.name.neutral || ch.name[S.theme]).replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}`;
-const solName = () => ({ py: 'kapi-algorytmy', java: 'kapi-algorytmy', cs: 'KapiAlgorytmy', cpp: 'KapiAlgorytmy' })[S.course];
+const solName = () => 'KapiDroid';
 
 /* ===== progress math ===== */
 /* lesson stars = school grades 1–6 in half-stars: ½★ = 1 (<30%), ★ = 2 (30%), ★½ = 3 (50%), ★★ = 4 (75%), ★★½ = 5 (90%), ★★★ = 6 (100%).
@@ -238,7 +233,7 @@ function courseProg(cid) {
 }
 /* unlock codes from the teacher: KAPI-<course letter><chapters as a base36 bit mask>[-G<grade thresholds>]-<check>
    grade part: 5 × 2 base36 chars = thresholds (%) for grades 2..6; a new code replaces the previous one (also the thresholds) */
-const CLET = { cpp: 'C', cs: 'S', py: 'P', java: 'J' };
+const CLET = { kt: 'K', java: 'J' };
 const unlockSum = m => (parseInt(fnv(SALT + '|unlock|' + m), 16) % 1296).toString(36).toUpperCase().padStart(2, '0');
 function gradePart(g) { if (!g || g.length !== 6 || g.every((x, i) => Math.abs(x - GRADE_MIN[i]) < 1e-9)) return ''; return 'G' + g.slice(1).map(x => Math.round(x * 100).toString(36).toUpperCase().padStart(2, '0')).join(''); }
 function makeUnlockCode(indexes, grades, cid = S.course) { let m = 0; indexes.forEach(i => { m += 2 ** i; }); const b = CLET[cid] + m.toString(36).toUpperCase(); const g = gradePart(grades); const body = g ? `${b}-${g}` : b; return `KAPI-${body}-${unlockSum(body)}`; }
@@ -262,11 +257,11 @@ const LVT = k => 50 * k * (k + 1);
 function levelOf(xp) { let l = 0; while (xp >= LVT(l + 1)) l++; return { lv: l + 1, cur: xp - LVT(l), need: LVT(l + 1) - LVT(l) }; }
 const lvTitle = lv => W().lv[Math.min(lv - 1, 9)];
 function statsOf(st) {
-  const C = course(); let okCount = 0, first = 0, codeOk = 0, bugOk = 0, flowOk = 0, reprOk = 0;
+  const C = course(); let okCount = 0, first = 0, codeOk = 0, bugOk = 0, layOk = 0, outOk = 0;
   const types = {}; C.forEach(ch => ch.lessons.forEach(L => L.tasks.forEach(t => types[t.id] = t)));
-  for (const id in st.done) { const d = st.done[id]; if (d.ok) { okCount++; if (d.first) first++; const t = types[id]; if (!t) continue; if (t.t === 'code') codeOk++; if (t.t === 'bug') bugOk++; if (t.t === 'flow') flowOk++; if (t.t === 'order' || t.kind === 'match') reprOk++; } }
+  for (const id in st.done) { const d = st.done[id]; if (d.ok) { okCount++; if (d.first) first++; const t = types[id]; if (!t) continue; if (t.t === 'code') codeOk++; if (t.t === 'bug') bugOk++; if (t.kind === 'layout') layOk++; if (t.kind === 'out') outOk++; } }
   const perfect = Object.values(st.stars || {}).filter(x => x >= 3).length;
-  return { okCount, first, codeOk, bugOk, flowOk, reprOk, perfect, bestCombo: st.bestCombo || 0, streak: (S.streak && S.streak.n) || 0, xp: st.xp || 0, sbRuns: st.sbRuns || 0 };
+  return { okCount, first, codeOk, bugOk, layOk, outOk, perfect, bestCombo: st.bestCombo || 0, streak: (S.streak && S.streak.n) || 0, xp: st.xp || 0, sbRuns: st.sbRuns || 0, studioRuns: S.studioRuns || 0 };
 }
 function switchCourse(cid, silent) {
   if (!COURSE_IDS.includes(cid) || cid === S.course) return;
@@ -287,7 +282,7 @@ function beep(type) {
   } catch (e) { }
 }
 function confetti(n = 60) {
-  const cols = { bilety: ['#1f3a68', '#d4a017', '#ffffff', '#e53935', '#fff3c4'], odkrywca: ['#cdb582', '#558b2f', '#e53935', '#ffe082', '#6d4c41'], plywak: ['#1e88e5', '#4fc3f7', '#ffffff', '#ffca28', '#e53935'] }[S.theme] || ['#3fa45b'];
+  const cols = { robot: ['#3ddc84', '#90a4ae', '#e53935', '#ffca28', '#42a5f5'], mechanik: ['#455a64', '#ffca28', '#ff7043', '#90a4ae', '#26a69a'], profesor: ['#212121', '#ffca28', '#5c6bc0', '#e53935', '#8d6e63'] }[S.theme] || ['#3ddc84', '#ffca28', '#e53935'];
   for (let i = 0; i < n; i++) { const c = document.createElement('div'); c.className = 'confetti'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = pick(cols); c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's'; c.style.animationDelay = Math.random() * .4 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 3600); }
 }
 function toast(html, ms = 2600) { let box = document.querySelector('.toasts'); if (!box) { box = document.createElement('div'); box.className = 'toasts'; document.body.appendChild(box); } const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html; box.appendChild(t); setTimeout(() => t.remove(), ms); }
@@ -296,7 +291,7 @@ let KAPI = null;
 function kapiInner() { const k = KAPI || { msg: `<b>${tr('kapiSays')}</b><br>${pick(tr('tips'))}`, mood: 'happy' }; return `<div class="bubble">${k.msg}</div><div class="kp-capy">${capy({ size: 160, mood: k.mood })}</div>`; }
 
 /* ===== XP / rewards ===== */
-const BASE = { quiz: 10, fill: 15, bug: 15, code: 25, order: 15, flow: 25 };
+const BASE = { quiz: 10, fill: 15, bug: 15, code: 25 };
 function touchStreak() { const td = todayStr(); if (S.streak.last === td) return; const y = new Date(); y.setDate(y.getDate() - 1); S.streak.n = (S.streak.last === todayStr(y)) ? S.streak.n + 1 : 1; S.streak.last = td; }
 function addXP(n) {
   const before = levelOf(S.xp).lv; S.xp += n;
@@ -356,10 +351,11 @@ function hlPy(code) {
 }
 const CKW = {
   cs: 'abstract as base bool break byte case catch char class const continue decimal default delegate do double else enum event explicit false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref return sbyte sealed short sizeof static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using var virtual void volatile while async await get set',
+  kt: 'abstract actual annotation as break by catch class companion const constructor continue crossinline data delegate do dynamic else enum expect external false field file final finally for fun get if import in infix init inline inner interface internal is lateinit noinline null object open operator out override package param private property protected public receiver reified return sealed set setparam super suspend tailrec this throw true try typealias typeof val value var vararg when where while it',
   java: 'abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long native new null package private protected public return short static super switch synchronized this throw throws transient true false try var void volatile while',
   cpp: 'auto bool break case catch char class const constexpr continue default delete do double else enum explicit extern false float for friend if inline int long namespace new nullptr operator private protected public return short signed sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void volatile while std string vector size_t',
 };
-const CCTL = new Set('if else for foreach while do switch case break continue return throw try catch finally goto using import namespace package'.split(' '));
+const CCTL = new Set('if else for foreach while do switch case break continue return throw try catch finally goto using import namespace package when'.split(' '));
 function hlC(code, lang) {
   const kw = new Set((CKW[lang] || CKW.cs).split(' '));
   const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(@"(?:[^"]|"")*"|\$?"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(^\s*#\s*\w+[^\n]*)|(\[[A-Z]\w*(?:\([^\]\n]*\))?\]|@[A-Z]\w*)|(\b\d+(?:\.\d+)?[fFdDmMLl]?\b)|([A-Za-z_]\w*)(\s*[(<])?|(\s+|[^\w\s]+)/gm;
@@ -381,11 +377,15 @@ function hlC(code, lang) {
   }
   return out;
 }
-function langOf(name) { const e = (String(name).match(/\.(\w+)$/) || [])[1] || S.course; return { py: 'py', cs: 'cs', java: 'java', cpp: 'cpp', h: 'cpp', hpp: 'cpp', txt: 'text', md: 'text', csv: 'text', ini: 'text', cfg: 'text', toml: 'text', xml: 'text', json: 'text' }[e] || 'text'; }
-function hl(code, lang) { if (lang === 'py') return hlPy(code); if (lang === 'text') return esc(code); return hlC(code, lang); }
+function langOf(name) { const e = (String(name).match(/\.(\w+)$/) || [])[1] || S.course; return { py: 'py', cs: 'cs', java: 'java', kt: 'kt', kts: 'kt', cpp: 'cpp', h: 'cpp', hpp: 'cpp', txt: 'text', md: 'text', csv: 'text', ini: 'text', cfg: 'text', toml: 'text', xml: 'xml', json: 'text', pro: 'text' }[e] || 'text'; }
+function hlXml(code) {
+  return esc(code).replace(/(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?)([\w.:-]+)|([\w.:-]+)(=)(&quot;[^&]*?&quot;|"[^"\n]*")|(\/?&gt;)/g, (m, cm, lt, tag, an, eq, av, gt) => {
+    if (cm) return `<span class="c">${cm}</span>`; if (lt) return `${lt}<span class="k">${tag}</span>`; if (an) return `<span class="${/^android:|^app:|^tools:|^xmlns/.test(an) ? 'd' : 'f'}">${an}</span>${eq}<span class="s">${av}</span>`; return m; });
+}
+function hl(code, lang) { if (lang === 'py') return hlPy(code); if (lang === 'xml') return hlXml(code); if (lang === 'text') return esc(code); return hlC(code, lang === 'kotlin' ? 'kt' : lang); }
 function fileIco(name) {
   const n = String(name);
-  if (/\.py$/.test(n)) return '<span class="fi py">🐍</span>'; if (/\.cs$/.test(n)) return '<span class="fi cs">C#</span>'; if (/\.java$/.test(n)) return '<span class="fi java">J</span>';
+  if (/\.kts?$/.test(n)) return '<span class="fi kt">K</span>'; if (/\.xml$/.test(n)) return '<span class="fi xml">&lt;/&gt;</span>'; if (/\.py$/.test(n)) return '<span class="fi py">🐍</span>'; if (/\.cs$/.test(n)) return '<span class="fi cs">C#</span>'; if (/\.java$/.test(n)) return '<span class="fi java">J</span>';
   if (/\.(cpp|h|hpp)$/.test(n)) return '<span class="fi cpp">C++</span>'; if (/\.(txt|md|csv)$/.test(n)) return '<span class="fi txt">≡</span>'; return '<span class="fi txt">📄</span>';
 }
 const isTestName = f => /(^|\/)test[^/]*$|_test\.\w+$|Tests?\.\w+$|_tests?\.\w+$/.test(f);
@@ -452,7 +452,7 @@ function consoleWin(r, o = {}) {
   h += cs ? (r.phase === 'compile' ? `\n<span class="fin">${S.lang === 'pl' ? 'Kompilacja nie powiodła się. Napraw błędy i uruchom ponownie.' : 'The build failed. Fix the build errors and run again.'}</span>` : `\n<span class="fin">${exe} (process 4242) exited with code ${code}.</span>`) : `\n<span class="fin">Process finished with exit code ${code}</span>`;
   return `<div class="run"><div class="run-h"><span class="ri">▶</span> ${tr('runTitle')}: <b>${esc((o.main || 'main').replace(/\.\w+$/, ''))}</b><span class="sp"></span><span class="engst">${engBadge()}</span></div><pre class="run-out">${h}</pre>${r.err ? errHint(r.etype) : ''}</div>`;
 }
-const projDir = () => (ideOf() === 'vs' ? 'C:\\Users\\Kapi\\source\\repos\\' + solName() : ideOf() === 'intellij' ? 'C:\\Users\\Kapi\\IdeaProjects\\' + solName() : 'C:\\Users\\Kapi\\PycharmProjects\\' + solName());
+const projDir = () => (ideOf() === 'vs' ? 'C:\\Users\\Kapi\\source\\repos\\' + solName() : ideOf() === 'intellij' ? 'C:\\Users\\Kapi\\AndroidStudioProjects\\' + solName() : 'C:\\Users\\Kapi\\PycharmProjects\\' + solName());
 const promptStr = () => `PS ${projDir()}> `;
 const busyWin = () => `<div class="tw tw-${ideOf()}"><div class="tw-h"><span class="tw-t">⏳ ${tr('runningTests')}</span><span class="sp"></span><span class="engst">${engBadge()}</span></div></div>`;
 const norm = s => (s || '').replace(/\r/g, '').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
@@ -480,7 +480,7 @@ function render() {
 function renderMain() { stopAllScenes(); const m = document.querySelector('.editor-scroll'); if (!m) return render(); const sc = m.scrollTop; m.innerHTML = mainView(); m.scrollTop = sc; afterRender(); const t = document.querySelector('.tabs'); if (t) t.outerHTML = tabsHtml(); const tr2 = document.getElementById('proj'); if (tr2) tr2.innerHTML = treeHtml(); const sb = document.querySelector('.statusbar'); if (sb) sb.outerHTML = statusHtml(); }
 function modeBtn() { return `<button class="tb-btn" data-act="mode" title="${S.mode === 'dark' ? tr('modeLight') : tr('modeDark')}" aria-label="${S.mode === 'dark' ? tr('modeLight') : tr('modeDark')}">${S.mode === 'dark' ? '☀️' : '🌙'}</button>`; }
 function langSeg() { return `<div class="seg" role="group" aria-label="language"><button class="${S.lang === 'pl' ? 'on' : ''}" data-act="lang" data-a="pl">PL</button><button class="${S.lang === 'en' ? 'on' : ''}" data-act="lang" data-a="en">EN</button></div>`; }
-const IDE_NAME = { vs: 'Visual Studio 2022', pycharm: 'PyCharm', intellij: 'IntelliJ IDEA' };
+const IDE_NAME = { vs: 'Visual Studio 2022', pycharm: 'PyCharm', intellij: 'Android Studio' };
 function frame(inner) {
   const C = course(); const ide = ideOf();
   const proj = V.view === 'lesson' && C[V.ci] ? chName(C[V.ci]) : solName();
@@ -497,12 +497,12 @@ function frame(inner) {
  ${ob ? `<button class="tb-btn" data-act="settings" title="${tr('settings')}">⚙️</button>` : ''}
 </header>`;
   const runLbl = ide === 'vs' ? `▶ ${S.lang === 'pl' ? 'Uruchom' : 'Start'}` : '▶ Run';
-  const cfg = ide === 'vs' ? `<span class="vt-dd desk-only">Debug ▾</span><span class="vt-dd desk-only">Any CPU ▾</span>` : `<span class="vt-dd desk-only">${ide === 'pycharm' ? '🐍' : '☕'} ${ide === 'pycharm' ? 'main' : 'Main'} ▾</span>`;
+  const cfg = ide === 'vs' ? `<span class="vt-dd desk-only">Debug ▾</span><span class="vt-dd desk-only">Any CPU ▾</span>` : `<span class="vt-dd desk-only">📱 app ▾</span><span class="vt-dd desk-only">🤖 Medium Phone API 35 ▾</span>`;
   const vsTool = ob ? `<div class="vstool">${cfg}<button class="vt-run" data-act="runcur">${runLbl}</button><span class="vt-dd desk-only">${esc(CINFO[S.course].name)} · ${esc(fwLabel())}</span><span class="vt-sep"></span>${navBtns}<span class="tb-sp"></span><button class="tb-btn" data-act="go" data-a="welcome" title="Home">🏠</button></div>` : '';
   const tree = ob ? `<aside class="project ${V.drawer ? 'show' : ''}" id="proj">${treeHtml()}</aside>` : '';
   const kapi = ob ? `<aside class="kapi-panel"><div class="pane-title"><span><i class="cpy"></i> Kapi Assistant</span></div><div class="kp-body" id="kp">${kapiInner()}</div></aside>` : '';
   const main = `<div class="main-col">${ob ? tabsHtml() : ''}<div class="editor-scroll">${inner}</div></div>`;
-  const ws = `<div class="workspace">${main}${ob ? `<div class="vs-right">${tree}${kapi}</div>` : ''}</div>`;
+  const ws = `<div class="workspace">${main}${ob ? `<aside class="devices ${V.dev ? 'show' : ''}" id="devices"></aside><div class="vs-right">${tree}${kapi}</div>` : ''}</div>`;
   return `<div id="ide">${titlebar}${vsTool}${ws}${statusHtml()}<footer><a href="https://cappysoft.pl" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${tr('footer')}</a></footer></div>`;
 }
 function fwLabel() { return CINFO[S.course].fw; }
@@ -941,8 +941,8 @@ function fillCheck() {
 function bugAnswer(n) { const t = curTask(), A = V.ans[t.id]; if (Seal.h(t.id, n) === t.lh) { A.badMsg = null; good(t, A); } else { A.wrong = (A.wrong || []).concat(n); bad(t, A); } renderMain(); }
 
 /* ===== progress encode / decode ===== */
-const SALT = 'CappySoft.pl/KapiAlgo#2026';
-const PFX = 'KAPIALGO1';
+const SALT = 'CappySoft.pl/KapiDroid#2026';
+const PFX = 'KAPIDROID1';
 function fnv(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, '0'); }
 const xorb = b => { const k = new TextEncoder().encode(SALT); return b.map((x, i) => x ^ k[i % k.length] ^ (i * 7 & 255)); };
 const b64e = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -951,7 +951,7 @@ async function zip(b, mode) { const st = mode === 'c' ? new CompressionStream('d
 function payload() {
   const done = {}; for (const id in S.done) { const d = S.done[id]; done[id] = [d.ok ? 1 : 0, d.first ? 1 : 0, d.tries || 0, d.ok ? taskSec(id) : Math.round(((S.time || {})[id] || 0) / 1000), awayOf(id).n, awayOf(id).sec]; }
   const proof = {}; for (const id in (S.proofs || {})) if (S.done[id] && S.done[id].ok) proof[id] = S.proofs[id];
-  return { app: 'kapialgo', v: 1, course: S.course, name: S.name, cls: S.cls, stage: S.stage, xp: S.xp, done, stars: S.stars, badges: Object.keys(S.badges), streak: S.streak.n, appt: [Math.round(appSecNow()), S.leaves || 0, Math.round((S.leaveMs || 0) / 1000)], bestCombo: S.bestCombo, codeRuns: S.codeRuns, clip: clipPack(), clipA: [clipAll().c, clipAll().p], rc: Object.fromEntries(Object.entries(S.rc || {}).filter(([, n]) => n)), rcA: S.rcA || 0, proof, created: S.created, ts: Date.now(), lang: S.lang, theme: S.theme };
+  return { app: 'kapidroid', v: 1, course: S.course, name: S.name, cls: S.cls, stage: S.stage, xp: S.xp, done, stars: S.stars, badges: Object.keys(S.badges), streak: S.streak.n, appt: [Math.round(appSecNow()), S.leaves || 0, Math.round((S.leaveMs || 0) / 1000)], bestCombo: S.bestCombo, codeRuns: S.codeRuns, clip: clipPack(), clipA: [clipAll().c, clipAll().p], rc: Object.fromEntries(Object.entries(S.rc || {}).filter(([, n]) => n)), rcA: S.rcA || 0, proof, created: S.created, ts: Date.now(), lang: S.lang, theme: S.theme };
 }
 async function encodeProgress(obj) {
   const json = JSON.stringify(obj); const sum = fnv(SALT + json); let bytes = new TextEncoder().encode(json); let fl = 'p';
@@ -959,10 +959,10 @@ async function encodeProgress(obj) {
   return `${PFX}.${fl}.${sum}.${b64e(xorb(bytes))}`;
 }
 async function decodeProgress(text) {
-  const m = (text || '').replace(/\s+/g, '').match(/KAPIALGO1\.([pz])\.([0-9a-f]{8})\.([A-Za-z0-9_-]+)/); if (!m) throw new Error('fmt');
+  const m = (text || '').replace(/\s+/g, '').match(/KAPIDROID1\.([pz])\.([0-9a-f]{8})\.([A-Za-z0-9_-]+)/); if (!m) throw new Error('fmt');
   let bytes = xorb(b64d(m[3])); if (m[1] === 'z') bytes = await zip(bytes, 'd');
   const json = new TextDecoder().decode(bytes); if (fnv(SALT + json) !== m[2]) throw new Error('sum');
-  const o = JSON.parse(json); if (o.app !== 'kapialgo') throw new Error('app'); if (!COURSE_IDS.includes(o.course)) o.course = 'py'; return o;
+  const o = JSON.parse(json); if (o.app !== 'kapidroid') throw new Error('app'); if (!COURSE_IDS.includes(o.course)) o.course = 'kt'; return o;
 }
 let DL = null;
 const IN_CLAUDE = !!(window.claude && window.claude.use);
@@ -974,7 +974,7 @@ async function saveFile(filename, data, mime = 'text/plain') {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 (async () => { try { if (window.claude && claude.use) DL = await claude.use('downloads'); } catch (e) { DL = null; } })();
-function fileName() { return `kapipasta-algorytmy-${S.course}-${(S.name || 'uczen').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_')}${S.cls ? '-' + S.cls.replace(/[^\w-]+/g, '') : ''}-${todayStr()}.txt`; }
+function fileName() { return `kapipasta-android-${S.course}-${(S.name || 'uczen').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_')}${S.cls ? '-' + S.cls.replace(/[^\w-]+/g, '') : ''}-${todayStr()}.txt`; }
 async function progressModal() {
   const code = await encodeProgress(payload());
   const fileTxt = `# KapiPasta - ${tr('appShort')} (${CINFO[S.course].name}) – ${S.lang === 'en' ? 'student progress (encoded file, do not edit)' : 'postęp ucznia (plik zakodowany, nie edytuj)'}\n# ${S.name}${S.cls ? ' / ' + S.cls : ''} · ${new Date().toLocaleString()}\n${code.match(/.{1,76}/g).join('\n')}\n`;
@@ -1003,13 +1003,12 @@ async function importStudentText(text) {
   });
 }
 function logoSvg() {
-  const fg = { cpp: '#9cc3ff', cs: '#c9a6ff', py: '#ffd43b', java: '#ffb070' }[S.course];
-  return `<svg viewBox="0 0 100 100" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="20" fill="#1f2937"/><g stroke="#cbd5e1" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M31 25 V31"/><path d="M27 28 l4 4 l4 -4"/><path d="M47 45 H66 V35"/><path d="M62 38 l4 -4 l4 4"/><path d="M31 59 V70"/></g><rect x="13" y="11" width="36" height="14" rx="7" fill="#3fa45b"/><path d="M31 31 L47 45 L31 59 L15 45 Z" fill="#f2b134"/><rect x="52" y="13" width="30" height="20" rx="3" fill="#4a90d9"/><text x="67" y="28.5" font-size="13" font-family="Arial" font-weight="800" fill="#fff" text-anchor="middle">${esc(CINFO[S.course].logo)}</text><g transform="translate(42 58)"><ellipse cx="18" cy="19" rx="16" ry="10" fill="#b98258"/><ellipse cx="26" cy="13" rx="9" ry="8" fill="#b98258"/><rect x="27" y="8" width="14" height="13" rx="6" fill="#a3714b"/><ellipse cx="22" cy="6" rx="3" ry="2.6" fill="#7a4f31"/><circle cx="28" cy="11.5" r="1.7" fill="#2b1a10"/></g></svg>`;
+  return `<svg viewBox="0 0 100 100" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="20" fill="#1f2937"/><g stroke="#3ddc84" stroke-width="4" stroke-linecap="round"><path d="M33 26 L25 14"/><path d="M67 26 L75 14"/></g><ellipse cx="29" cy="30" rx="6" ry="5" fill="#2fb36a"/><ellipse cx="71" cy="30" rx="6" ry="5" fill="#2fb36a"/><path d="M14 62 Q14 24 50 24 Q86 24 86 62 Z" fill="#3ddc84"/><circle cx="36" cy="44" r="4.6" fill="#1f2937"/><circle cx="64" cy="44" r="4.6" fill="#1f2937"/><ellipse cx="50" cy="55" rx="14" ry="7.5" fill="#2fb36a"/><ellipse cx="45" cy="54" rx="2" ry="2.6" fill="#1f2937"/><ellipse cx="55" cy="54" rx="2" ry="2.6" fill="#1f2937"/><rect x="18" y="66" width="64" height="22" rx="6" fill="#3ddc84"/><text x="50" y="84" font-size="19" font-family="Arial" font-weight="800" fill="#1f2937" text-anchor="middle">${esc(CINFO[S.course].logo)}</text></svg>`;
 }
 
 // link from the teacher: …#unlock-kapi-XXX[-gYYYYYYYYYY]-ZZ
 function checkUnlockHash() {
-  const h = decodeURIComponent(location.hash || '').match(/^#unlock-(kapi-[cspj][0-9a-z]+(?:-g[0-9a-z]{10})?-[0-9a-z]{2})$/i);
+  const h = decodeURIComponent(location.hash || '').match(/^#unlock-(kapi-[kj][0-9a-z]+(?:-g[0-9a-z]{10})?-[0-9a-z]{2})$/i);
   if (h) { applyUnlockCode(h[1]); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
 }
 window.addEventListener('DOMContentLoaded', () => { wireEngine(); render(); checkUnlockHash(); });
