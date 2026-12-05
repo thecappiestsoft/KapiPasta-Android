@@ -133,7 +133,7 @@ var KEY = (t) => `<div class="key">🔑 ${t}</div>`;
 var TIP = (t) => `<div class="tip">💡 ${t}</div>`;
 var WARN = (t) => `<div class="warn">⚠️ ${t}</div>`;
 var EXAM = (t) => `<div class="exam">🎓 ${t}</div>`;
-function TABLE(head, rows) { return `<table class="tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+function TABLE(head, rows) { return `<table class="tt"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
 var C = s => `<code>${String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`;
 /* fragmenty zależne od języka kursu: SNIP – kod w teorii (Kotlin / Java / XML), KJ – tekst */
 var SN = [];
