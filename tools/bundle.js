@@ -14,9 +14,9 @@ const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(read('js/droi
 const W = ctx.window;
 const engine = (W.KD_FILES || []).map(f => 'studio/js/' + f + '.js').concat((W.KD_OWN || []).map(f => 'js/droid/' + f + '.js'));
 let html = read('index.html');
-html = html.replace(/<link rel="stylesheet" href="(?!https?:)([^"]+)">/g, (_, f) => '<style>\n' + read(f) + '\n</style>');
+html = html.replace(/<link rel="stylesheet" href="(?!https?:)([^"?]+)(?:\?[^"]*)?">/g, (_, f) => '<style>\n' + read(f) + '\n</style>');
 html = html.replace('<script>KD_SCRIPTS(\'\');</script>', engine.map(inline).join('\n'));
-html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, f) => inline(f));
+html = html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g, (_, f) => inline(f));
 fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
 const out = path.join(ROOT, 'dist', 'kapipasta-android.html');
 fs.writeFileSync(out, html);
