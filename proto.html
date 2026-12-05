@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="studio/css/variables.css"><link rel="stylesheet" href="studio/css/components.css"><link rel="stylesheet" href="studio/css/widgets.css"><link rel="stylesheet" href="studio/css/emulator.css">
+</head><body><div id="emu" style="width:420px;height:820px"></div>
+<script>
+const S=['core/util','i18n/pl','i18n/en','core/i18n','core/theme','core/devices','project/projectStore','project/templateSources','project/templates','project/project','project/layoutXml','widgets/renderer','widgets/views','widgets/registry','emulator/kotlinParser','emulator/kotlinInterpreter','emulator/kotlinStdlib','emulator/kotlinStdlibExtra','emulator/kotlinAsync','emulator/androidRuntime','emulator/emulator','emulator/systemApps'];
+for (const s of S) document.write('<script src="studio/js/'+s+'.js"><\/script>'); document.write('<script src="js/droid/kfix.js"><\/script>');
+</script></body></html>
