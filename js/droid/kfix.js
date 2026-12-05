@@ -142,3 +142,16 @@ function patchProto(P) {
 const _pf = RP.proxyFor;
 RP.proxyFor = function (el, act) { const p = _pf.call(this, el, act); if (p) patchProto(Object.getPrototypeOf(p)); return p; };
 })();
+
+/* Java: list.remove(int) z parametru lambdy o nieznanym typie (np. position w setOnItemClickListener) -> removeAt */
+(function () {
+const RP = window.CC.AndroidRuntime.prototype;
+const _bm = RP.builtinMethod;
+RP.builtinMethod = function (obj, name, args, interp, line, implicit) {
+  if (name === 'remove' && Array.isArray(obj) && args && args.length === 1 && typeof args[0] === 'number' && Number.isInteger(args[0]) && !obj.some(x => typeof x === 'number') && window.KD && window.KD.curLang === 'java') {
+    if (args[0] < 0 || args[0] >= obj.length) return _bm.call(this, obj, 'removeAt', args, interp, line, implicit);
+    return obj.splice(args[0], 1)[0];
+  }
+  return _bm.call(this, obj, name, args, interp, line, implicit);
+};
+})();

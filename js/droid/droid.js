@@ -171,6 +171,7 @@ function crashFromLog(from) {
 }
 /* Uruchamia aplikację. lang: 'kt' | 'java'. Zwraca { ok, err: { kind: 'compile'|'crash', file, line, msg } } */
 KD.run = async function (files, lang, opts) {
+  KD.curLang = lang;
   opts = opts || {};
   KD.lang = opts.uiLang || KD.lang || 'pl';
   if (!inited) { const h = document.createElement('div'); h.style.cssText = 'position:fixed;left:-5000px;top:0;width:420px;height:860px'; document.body.appendChild(h); KD.mount(h); }
@@ -227,6 +228,8 @@ class StepErr extends Error { }
 const norm = s => String(s == null ? '' : s).replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').trim();
 function textOf(el) {
   if (!el) return '';
+  const sel = el.querySelector && el.classList && /Spinner/.test(el.className) && el.querySelector('select');
+  if (sel) return sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
   if (el.cc && el.cc.getText) return String(el.cc.getText());
   const inp = el.querySelector && el.querySelector(':scope > input, :scope > textarea, input, textarea');
   if (inp && /w-edit|w-input|edit/.test(el.className)) return inp.value;
@@ -402,6 +405,8 @@ KD.readOut = function (what) {
   if (what === 'log') { const l = LOG.slice(KD.runFrom || 0).filter(e => !SYS_TAG.test(e.tag)); return l.map(e => e.msg).join('\n'); }
   if (what === 'dialog') { const d = dialogEl(); return d ? norm(d.innerText) : ''; }
   if (what === 'activity') { const act = E.rt && E.rt.top && E.rt.top(); return act ? act.name : ''; }
+  const m = /^(\w+)#(\d+)(?:\/(\w+))?$/.exec(what);
+  if (m) { const el = view(m[1]); const r = el && el.querySelectorAll('.rv-item, .w-list-row')[+m[2]]; const t = r && (m[3] ? r.querySelector(`[data-id="${m[3]}"]`) : r); return t ? norm(t.innerText) : ''; }
   return norm(textOf(view(what)));
 };
 })(typeof window !== 'undefined' ? window : globalThis);
