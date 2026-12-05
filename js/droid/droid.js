@@ -33,6 +33,7 @@ const M = {
     noDlg: 'There is no dialog to click', crash: (t, m) => `The app crashed: ${t}: ${m}`, compile: 'Compilation error', notRunning: 'The app is not running', noItem: (id, n) => `${id}: there is no list item ${n}`,
     prog: (id, e, g) => `${id}: the slider/bar value should be ${e}, it is ${g}`, val: (w, e, g) => `${w}: expected ${e}, got ${g}`, layout: (a, b) => `${a} should be ${b}`, ok: 'OK' }
 };
+const KD_RANDOM = Math.random;
 const SYS_TAG = /^(ActivityManager|ActivityTaskManager|Zygote|Toast|AndroidRuntime|Choreographer)$/;
 const msg = (k, ...a) => { const f = (M[L()] || M.pl)[k]; return typeof f === 'function' ? f(...a) : f; };
 
@@ -176,6 +177,7 @@ KD.run = async function (files, lang, opts) {
   const { data, errors } = KD.makeProject(files, lang, opts);
   if (E.rt && E.rt.running) E.stop(true);
   STATE = { compile: null, crash: null };
+  Math.random = KD_RANDOM;
   if (LOG.length > 600) LOG.length = 0;
   const from = LOG.length; KD.runFrom = from;
   if (errors.length) {
@@ -257,6 +259,7 @@ const ACT = {
   async restart() { E.processRestart(); await settle(120); },
   async home() { E.goHome && E.goHome(); await settle(60); },
   async resume() { E.resumeUserApp && E.resumeUserApp(); await settle(60); },
+  async seed(n) { let t = (n >>> 0) || 1; Math.random = () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), t | 1); r ^= r + Math.imul(r ^ (r >>> 7), r | 61); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; },
   async wait(ms) { await settle(ms); },
   async dialog(which) { const d = dialogEl(); if (!d) throw new StepErr(msg('noDlg')); const b = d.querySelector(`.dlg-buttons button.${which || 'positive'}`) || [...d.querySelectorAll('.dlg-buttons button')].find(x => x.textContent.trim() === which); if (!b) throw new StepErr(msg('noDlg')); b.click(); await settle(60); },
   async dialogItem(i) { const d = dialogEl(); if (!d) throw new StepErr(msg('noDlg')); const r = d.querySelectorAll('.dlg-item')[i]; if (!r) throw new StepErr(msg('noDlg')); r.click(); await settle(60); },
@@ -293,6 +296,11 @@ const EXPECT = {
   // pole/zmienna aplikacji (np. ['field', 'licznik', 3]) – odczyt z obiektu aktywności
   field(name, v) { const act = E.rt && E.rt.top && E.rt.top(); const o = act && act.obj; const g = o && o.fields ? o.fields.get(name) : undefined; const gs = CC.kotlin.kStr(g); if (gs !== String(v)) throw new StepErr(msg('val', name, v, gs)); },
   // element w pliku układu: ['xml', 'Button', { id: 'btnOk', text: 'OK' }] – atrybuty bez prefiksu android:, id bez @+id/
+  image(id, name) {
+    const el = need(id); let g = el.dataset.kdSrc;
+    if (!g) { const act = E.rt && E.rt.top && E.rt.top(); const lp = CC.project.layoutPath((act && act.layout) || 'activity_main'); const doc = new DOMParser().parseFromString(CC.project.files[lp] || '', 'application/xml'); const x = [...doc.getElementsByTagName('*')].find(n => (n.getAttribute('android:id') || '').replace(/^@\+?id\//, '') === id); g = x ? (x.getAttribute('android:src') || x.getAttribute('app:srcCompat') || '').replace(/^@drawable\//, '') : ''; }
+    if (g !== name) throw new StepErr(msg('val', id, '@drawable/' + name, g ? '@drawable/' + g : '—'));
+  },
   pos(a, rel, b) {
     const ra = need(a).getBoundingClientRect(), rb = need(b).getBoundingClientRect(), t = 2;
     const ok = rel === 'below' ? ra.top >= rb.bottom - t : rel === 'above' ? ra.bottom <= rb.top + t : rel === 'rightOf' ? ra.left >= rb.right - t : rel === 'leftOf' ? ra.right <= rb.left + t : false;
@@ -346,6 +354,8 @@ function describe(s) {
     case 'log': return `Logcat: ${q(a)}`;
     case 'pos': return pl ? `${a} ${({ below: 'pod', above: 'nad', rightOf: 'na prawo od', leftOf: 'na lewo od' })[b]} ${s[3]}` : `${a} ${({ below: 'below', above: 'above', rightOf: 'right of', leftOf: 'left of' })[b]} ${s[3]}`;
     case 'ratio': return pl ? `${s[4] === 'h' ? 'wysokość' : 'szerokość'} ${a} = ${s[3]}× ${b}` : `${s[4] === 'h' ? 'height' : 'width'} ${a} = ${s[3]}× ${b}`;
+    case 'image': return `${a} = @drawable/${b}`;
+    case 'seed': return pl ? `(losowanie: ziarno ${a})` : `(random: seed ${a})`;
     case 'logIs': return `Logcat = ${q(a)}`;
     case 'dialog?': return pl ? 'okno dialogowe' : 'dialog';
     case 'xml': return (pl ? 'układ: ' : 'layout: ') + a + (b && Object.keys(b).length ? ' ' + Object.entries(b).map(([k, v]) => k + '=' + q(v)).join(' ') : '');

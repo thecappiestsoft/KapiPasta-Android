@@ -130,6 +130,7 @@ function patchProto(P) {
   if (!P || P.__kdJava) return; P.__kdJava = true;
   const _kc = P.kCall;
   P.kCall = function (n, a, interp, targs, isSuper) {
+    if (n === 'setImageResource' && a && a[0] && a[0].name && this._el && this._el.dataset) this._el.dataset.kdSrc = a[0].name;
     const r = _kc.call(this, n, a, interp, targs, isSuper);
     if (r !== NF) return r;
     if (/^set[A-Z]/.test(n) && a && a.length === 1 && this.kSet) { const ok = this.kSet(lc(n.slice(3)), a[0]); if (ok !== NF && ok !== false) return undefined; }

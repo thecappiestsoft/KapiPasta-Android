@@ -148,3 +148,19 @@ function CON(kt, java, o) {
   if (!CON_XML) CON_XML = COL([V('TextView', { id: 'tvWynik', text: '', textSize: '20sp' })]);
   return APP({ xml: o.xml || CON_XML, kt: KACT({ fields: o.kf, create: kt, methods: o.km, extra: o.kx }), java: JACT({ fields: o.jf, create: java, methods: o.jm, extra: o.jx }) });
 }
+/* obrazy kostek do zadań w stylu INF.04 (w arkuszu są to pliki JPG; tu – wektorowe drawable) */
+function VEC(paths, w) { return `<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="${w || 48}dp" android:height="${w || 48}dp"\n    android:viewportWidth="24" android:viewportHeight="24">\n${paths.map(p => `    <path android:fillColor="${p[0]}" android:pathData="${p[1]}" />`).join('\n')}\n</vector>`; }
+var DICE_BOX = [['#333333', 'M4,2h16a2,2 0 0 1 2,2v16a2,2 0 0 1 -2,2h-16a2,2 0 0 1 -2,-2v-16a2,2 0 0 1 2,-2z'], ['#FFFFFF', 'M4.5,3h15a1.5,1.5 0 0 1 1.5,1.5v15a1.5,1.5 0 0 1 -1.5,1.5h-15a1.5,1.5 0 0 1 -1.5,-1.5v-15a1.5,1.5 0 0 1 1.5,-1.5z']];
+var DOT = (x, y) => ['#222222', `M${x - 1.6},${y}a1.6,1.6 0 1 0 3.2,0a1.6,1.6 0 1 0 -3.2,0z`];
+var PIPS = { 1: [[12, 12]], 2: [[7, 7], [17, 17]], 3: [[7, 7], [12, 12], [17, 17]], 4: [[7, 7], [17, 7], [7, 17], [17, 17]], 5: [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]], 6: [[7, 6.5], [17, 6.5], [7, 12], [17, 12], [7, 17.5], [17, 17.5]] };
+function DICE_FILES() {
+  const f = {};
+  for (let i = 1; i <= 6; i++) f[`drawable/kosc${i}.xml`] = VEC(DICE_BOX.concat(PIPS[i].map(p => DOT(p[0], p[1]))));
+  f['drawable/question.xml'] = VEC(DICE_BOX.concat([['#A52A2A', 'M12,6c-2.2,0 -4,1.6 -4,3.6h2c0,-0.9 0.9,-1.6 2,-1.6s2,0.7 2,1.6c0,1.8 -3,1.6 -3,4.4h2c0,-1.9 3,-2.2 3,-4.4c0,-2 -1.8,-3.6 -4,-3.6zM11,16h2v2h-2z']]));
+  return f;
+}
+/* komentarz dokumentujący funkcję – wzór z arkuszy INF.04 */
+function DOCK(name, opis, params, ret, kotlin) {
+  const lines = ['/*', '*****************************************', `«nazwa funkcji|function name»: ${name}`, `«opis funkcji|description»: ${opis}`, `«parametry|parameters»: ${params}`, `«zwracany typ i opis|return type and description»: ${ret}`, '«autor|author»: «numer zdającego|candidate number»', '*****************************************', '*/'];
+  return lines.join('\n');
+}

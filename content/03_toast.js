@@ -73,6 +73,39 @@ btnReset.setOnClickListener(v -> {
 });`, methods: `private void pokaz() {\n    tvLicznik.setText(String.valueOf(licznik));\n}` }) });
 DICT_ADD({ pokaz: 'show', sa: 'sa', sb: 'sb' });
 const T3_BTN = (kt, java, xml) => APP({ xml: xml || T3_XML, kt: KACT({ create: kt }), java: JACT({ create: java }) });
+DICT_ADD({ tvTytul: 'tvTitle', btnPolub: 'btnLike', tvPolubienia: 'tvLikes', liczbaPolubien: 'likeCount', etEmail: 'etEmail', etHaslo: 'etPassword', etPowtorz: 'etRepeat', btnZatwierdz: 'btnSubmit', tvKomunikat: 'tvMessage', email: 'email' });
+const T3_LIKE_XML_RAW = COL([
+  V('TextView', { id: 'tvTytul', w: 'm', text: '«Polubienia. Autor: 00000000000|Likes. Author: 00000000000»', textSize: '24sp' }),
+  V('Button', { id: 'btnPolub', text: '«POLUB|LIKE»' }),
+  V('Button', { id: 'btnUsun', text: '«USUŃ|DELETE»' }),
+  V('TextView', { id: 'tvPolubienia', text: '0 «polubień|likes»', textSize: '20sp' })]);
+const T3_LIKE_XML = COL([
+  V('TextView', { id: 'tvTytul', w: 'm', text: '«Polubienia. Autor: 00000000000|Likes. Author: 00000000000»', textSize: '24sp', textColor: '#FFFFFF', background: '#A52A2A', gravity: 'center', padding: '8dp' }),
+  V('Button', { id: 'btnPolub', text: '«POLUB|LIKE»', backgroundTint: '#D2691E', layout_gravity: 'center', layout_marginTop: '10dp', layout_marginBottom: '10dp' }),
+  V('Button', { id: 'btnUsun', text: '«USUŃ|DELETE»', backgroundTint: '#D2691E', layout_gravity: 'center', layout_marginTop: '10dp', layout_marginBottom: '10dp' }),
+  V('TextView', { id: 'tvPolubienia', text: '0 «polubień|likes»', textSize: '20sp', layout_gravity: 'center', layout_marginTop: '10dp' })], { background: '#F5F5DC' });
+const T3_LIKE = APP({ xml: T3_LIKE_XML,
+  kt: KACT({ fields: 'private var liczbaPolubien = 0', create: `val tvPolubienia = findViewById<TextView>(R.id.tvPolubienia)
+findViewById<Button>(R.id.btnPolub).setOnClickListener {
+    liczbaPolubien++
+    tvPolubienia.text = "$liczbaPolubien «polubień|likes»"
+}
+findViewById<Button>(R.id.btnUsun).setOnClickListener {
+    if (liczbaPolubien > 0) liczbaPolubien--
+    tvPolubienia.text = "$liczbaPolubien «polubień|likes»"
+}` }),
+  java: JACT({ fields: 'private int liczbaPolubien = 0;', create: `TextView tvPolubienia = findViewById(R.id.tvPolubienia);
+Button btnPolub = findViewById(R.id.btnPolub);
+Button btnUsun = findViewById(R.id.btnUsun);
+btnPolub.setOnClickListener(v -> {
+    liczbaPolubien++;
+    tvPolubienia.setText(liczbaPolubien + " «polubień|likes»");
+});
+btnUsun.setOnClickListener(v -> {
+    if (liczbaPolubien > 0) liczbaPolubien--;
+    tvPolubienia.setText(liczbaPolubien + " «polubień|likes»");
+});` }) });
+const T3_REG_XML = COL([V('TextView', { id: 'tvTytul', text: '«Rejestracja|Sign up»', textSize: '24sp' }), V('EditText', { id: 'etEmail', w: 'm', hint: 'e-mail', inputType: 'textEmailAddress' }), V('EditText', { id: 'etHaslo', w: 'm', hint: '«Hasło|Password»', inputType: 'textPassword' }), V('EditText', { id: 'etPowtorz', w: 'm', hint: '«Powtórz hasło|Repeat password»', inputType: 'textPassword' }), V('Button', { id: 'btnZatwierdz', text: '«ZATWIERDŹ|SUBMIT»' }), V('TextView', { id: 'tvKomunikat', text: '' })]);
 CH({
   id: 'toast', icon: { neutral: '💬', robot: '💬', mechanik: '💬', profesor: '💬' },
   name: { neutral: T('Pierwsza aplikacja i Toast', 'The first app and Toast'), robot: T('Robot reaguje: przyciski i Toast', 'The robot reacts: buttons and Toast'), mechanik: T('Pierwsze uruchomienie: przyciski i Toast', 'First start-up: buttons and Toast'), profesor: T('Interakcja z użytkownikiem: Toast', 'Interacting with the user: Toast') },
@@ -237,6 +270,50 @@ ${WARN(KJ('<code>"abc".toInt()</code> throws NumberFormatException and the app c
           [['click', 'btnPowitaj'], ['toast', '«Podaj wiek|Enter age»'], ['type', 'etImie', '17'], ['click', 'btnPowitaj'], ['text', 'tvPowitanie', '«niepełnoletni|minor»'], ['type', 'etImie', '18'], ['click', 'btnPowitaj'], ['text', 'tvPowitanie', '«pełnoletni|adult»']]),
         LAY(2, T('Ustaw polu etA klawiaturę numeryczną (inputType="number") i podpowiedź „Pierwsza liczba”.', 'Give etA a numeric keyboard (inputType="number") and the hint “First number”.'), APP({ xml: COL([V('EditText', { id: 'etA', w: 'm', inputType: '⟦number⟧', hint: '⟦«Pierwsza liczba|First number»⟧' })]), kt: KACT({}), java: JACT({}) }),
           [['xml', 'EditText', { 'android:inputType': 'number', 'android:hint': '«Pierwsza liczba|First number»' }]], { start: APP({ xml: COL([V('EditText', { id: 'etA', w: 'm' })]), kt: KACT({}), java: JACT({}) }) }),
+      ],
+    }),
+    LES('to-inf04', T('Na egzaminie INF.04: pierwsza aplikacja z arkusza', 'The INF.04 exam: a first app from an exam sheet'), {
+      theory: T(`<p>Część praktyczna egzaminu <b>INF.04</b> (180 minut) ma zwykle trzy elementy: aplikację konsolową, <b>aplikację mobilną</b> i dokumentację ze zrzutami ekranu. Aplikację mobilną robisz w środowisku ze stanowiska – najczęściej <b>Android Studio</b> (Java lub Kotlin) albo .NET MAUI.</p>
+${EXAM(`<b>Co jest sprawdzane w aplikacji mobilnej</b> (według kluczy CKE):<ul>
+<li>interfejs zapisany w języku znaczników (<b>XML</b> w Androidzie, XAML w MAUI), układ zgodny z obrazem z arkusza – zwykle <b>LinearLayout pionowy</b>;</li>
+<li><b>dokładne napisy</b> (wielkość liter, spacje, dopisany numer zdającego), <b>kolory w #hex</b> (np. tło #F5F5DC, przycisk #D2691E), wyśrodkowanie, marginesy – kontrolki nie mogą się stykać;</li>
+<li>działanie przycisków dokładnie jak w opisie (wartości początkowe, zerowanie, warunki brzegowe);</li>
+<li>kod <b>czytelny</b>: wcięcia, <b>znaczące nazwy</b> zmiennych i metod (np. <code>btnPolub</code>, <code>liczbaPolubien</code>);</li>
+<li>próba kompilacji i uruchomienia w <b>emulatorze</b> (np. Pixel) – zrzuty <code>mobile1</code>, <code>mobile2</code>… z widocznym paskiem zadań; przy błędach – zrzut listy błędów;</li>
+<li>w folderze <code>mobilna</code>: archiwum całego projektu <code>mobilna.zip</code> + plik XML interfejsu + plik z kodem aktywności.</li></ul>`)}
+<p>Typowa aplikacja z arkusza to jeden ekran: tytuł, kilka przycisków, napisy z wynikami, czasem obrazy i lista. Wszystko to znasz już z tego działu – zostaje dokładność.</p>
+${TIP('Napisy z arkusza wpisz najpierw do strings.xml albo od razu do XML – i porównaj znak po znaku. Pomyłka w jednej literze to stracony punkt.')}`,
+      `<p>The practical part of the Polish <b>INF.04</b> vocational exam (180 minutes) usually has three elements: a console app, a <b>mobile app</b> and documentation with screenshots. You build the mobile app in the environment available on the workstation – most often <b>Android Studio</b> (Java or Kotlin) or .NET MAUI.</p>
+${EXAM(`<b>What is checked in the mobile app</b> (according to the official marking keys):<ul>
+<li>the interface written in a markup language (<b>XML</b> on Android, XAML in MAUI), a layout matching the sheet’s picture – usually a <b>vertical LinearLayout</b>;</li>
+<li><b>exact texts</b> (letter case, spaces, the candidate number appended), <b>#hex colours</b> (e.g. background #F5F5DC, button #D2691E), centring, margins – controls must not touch;</li>
+<li>buttons behaving exactly as described (initial values, resetting, edge cases);</li>
+<li><b>readable</b> code: indentation, <b>meaningful names</b> of variables and methods (e.g. <code>btnLike</code>, <code>likeCount</code>);</li>
+<li>an attempt to compile and run it in an <b>emulator</b> (e.g. Pixel) – screenshots <code>mobile1</code>, <code>mobile2</code>… with the taskbar visible; on errors – a screenshot of the error list;</li>
+<li>in the <code>mobilna</code> folder: an archive of the whole project <code>mobilna.zip</code> + the XML layout file + the activity code file.</li></ul>`)}
+<p>A typical exam app is one screen: a title, a few buttons, result labels, sometimes images and a list. You already know all of this from this chapter – what remains is precision.</p>
+${TIP('Type the sheet’s texts into strings.xml or straight into XML – and compare them character by character. One wrong letter is a lost point.')}`),
+      ex: [EX(T('Licznik polubień (styl arkusza)', 'A like counter (exam style)'), T3_LIKE, { cap: T('Tło #F5F5DC, przyciski #D2691E, napisy wyśrodkowane, marginesy 10dp. „USUŃ” nie schodzi poniżej zera.', 'Background #F5F5DC, buttons #D2691E, centred labels, 10dp margins. “DELETE” never goes below zero.'), steps: [['click', 'btnPolub'], ['click', 'btnPolub'], ['click', 'btnUsun'], ['text', 'tvPolubienia', '1 «polubień|likes»']] })],
+      tasks: [
+        QZ(1, T('W jakim języku należy zapisać interfejs aplikacji mobilnej na egzaminie INF.04 w Android Studio?', 'In which language must the mobile UI be written at the INF.04 exam in Android Studio?'), ['XML', 'HTML', T('tylko w kodzie Javy', 'only in Java code'), 'JSON'], T('Arkusze wymagają interfejsu w języku znaczników: XML (Android) lub XAML (.NET MAUI).', 'The sheets require the UI in a markup language: XML (Android) or XAML (.NET MAUI).')),
+        QZ(1, T('Jakie pliki aplikacji mobilnej oddajesz w folderze mobilna?', 'Which mobile app files do you hand in, in the mobilna folder?'), [T('mobilna.zip z całym projektem, plik XML interfejsu i plik z kodem aktywności', 'mobilna.zip with the whole project, the XML layout file and the activity code file'), T('tylko plik APK', 'only the APK file'), T('tylko zrzuty ekranu', 'only screenshots'), T('plik Word z kodem', 'a Word file with the code')], T('Klucz sprawdza też, czy kod da się otworzyć bez archiwum.', 'The key also checks the code can be opened without the archive.')),
+        QZ(2, T('Arkusz każe: „przycisk w kolorze Chocolate (#D2691E)”. Który atrybut ustawisz?', 'The sheet says: “a button in Chocolate colour (#D2691E)”. Which attribute do you set?'), ['android:backgroundTint="#D2691E"', 'android:textColor="#D2691E"', 'android:hint="#D2691E"', 'android:tint="Chocolate"'], T('Kolor tła przycisku Material ustawiasz przez backgroundTint (albo background).', 'The Material button background colour is set with backgroundTint (or background).')),
+        QZ(2, T('Co zrobić, jeśli aplikacja mobilna się nie kompiluje na koniec egzaminu?', 'What should you do if the mobile app does not compile at the end of the exam?'), [T('zrobić zrzut ekranu z listą błędów i widocznym środowiskiem', 'take a screenshot of the error list with the environment visible'), T('usunąć projekt', 'delete the project'), T('nic – punkty i tak przepadają', 'nothing – the points are lost anyway'), T('oddać sam plik XML', 'hand in only the XML file')], T('Za kod i interfejs nadal można dostać punkty – zrzut z błędami jest wymagany w dokumentacji.', 'You can still score for the code and the UI – a screenshot of the errors is required in the documentation.')),
+        QZ(3, T('Arkusz: „napisy nie stykają się – mają margines górny i dolny 10”. Co wpiszesz w XML?', 'The sheet: “labels do not touch – they have a top and bottom margin of 10”. What do you write in XML?'), ['android:layout_marginTop="10dp" i android:layout_marginBottom="10dp"', 'android:padding="10"', 'android:layout_margin="10sp"', 'android:gravity="10dp"'], T('Margines to odstęp na zewnątrz widoku, w dp.', 'A margin is space outside the view, in dp.')),
+        OUT(1, T('Co pokaże tvPolubienia po: POLUB, POLUB, POLUB, USUŃ?', 'What does tvPolubienia show after: LIKE, LIKE, LIKE, DELETE?'), T3_LIKE, [['click', 'btnPolub'], ['click', 'btnPolub'], ['click', 'btnPolub'], ['click', 'btnUsun']], 'tvPolubienia', ['3 «polubień|likes»', '1 «polubień|likes»', '-1 «polubień|likes»'], T('3 polubienia, jedno usunięte.', '3 likes, one removed.')),
+        OUT(2, T('Co pokaże tvPolubienia po: USUŃ, USUŃ, POLUB?', 'What does tvPolubienia show after: DELETE, DELETE, LIKE?'), T3_LIKE, [['click', 'btnUsun'], ['click', 'btnUsun'], ['click', 'btnPolub']], 'tvPolubienia', ['-1 «polubień|likes»', '0 «polubień|likes»', '3 «polubień|likes»'], T('Licznik nie schodzi poniżej zera, więc po dwóch USUŃ jest 0, a po POLUB – 1.', 'The counter never goes below zero, so after two DELETEs it is 0, and after LIKE – 1.')),
+        BUG(2, T('Kliknij linię z błędem: po kilku kliknięciach USUŃ licznik pokazuje liczby ujemne.', 'Click the buggy line: after a few DELETE clicks the counter shows negative numbers.'), T3_LIKE,
+          { kt: ['    if (liczbaPolubien > 0) liczbaPolubien--', '    liczbaPolubien--'], java: ['    if (liczbaPolubien > 0) liczbaPolubien--;', '    liczbaPolubien--;'] }, T('Arkusz zwykle wymaga, by liczba polubień nie była ujemna – trzeba to sprawdzić warunkiem.', 'Sheets usually require the like count to never be negative – check it with a condition.'), { steps: [['click', 'btnUsun'], ['text', 'tvPolubienia', '0 «polubień|likes»']] }),
+        CODE(2, T('Dopisz obsługę przycisków: POLUB zwiększa licznik, USUŃ zmniejsza, ale nie poniżej 0. Tekst: „n polubień”.', 'Write the button handling: LIKE increases the counter, DELETE decreases it but not below 0. Text: “n likes”.'), APP({ xml: T3_LIKE_XML,
+          kt: KACT({ fields: 'private var liczbaPolubien = 0', create: `val tvPolubienia = findViewById<TextView>(R.id.tvPolubienia)\n⟦findViewById<Button>(R.id.btnPolub).setOnClickListener {\n    liczbaPolubien++\n    tvPolubienia.text = "$liczbaPolubien «polubień|likes»"\n}\nfindViewById<Button>(R.id.btnUsun).setOnClickListener {\n    if (liczbaPolubien > 0) liczbaPolubien--\n    tvPolubienia.text = "$liczbaPolubien «polubień|likes»"\n}⟧` }),
+          java: JACT({ fields: 'private int liczbaPolubien = 0;', create: `TextView tvPolubienia = findViewById(R.id.tvPolubienia);\nButton btnPolub = findViewById(R.id.btnPolub);\nButton btnUsun = findViewById(R.id.btnUsun);\n⟦btnPolub.setOnClickListener(v -> {\n    liczbaPolubien++;\n    tvPolubienia.setText(liczbaPolubien + " «polubień|likes»");\n});\nbtnUsun.setOnClickListener(v -> {\n    if (liczbaPolubien > 0) liczbaPolubien--;\n    tvPolubienia.setText(liczbaPolubien + " «polubień|likes»");\n});⟧` }) }),
+          [['click', 'btnPolub'], ['click', 'btnPolub'], ['text', 'tvPolubienia', '2 «polubień|likes»'], ['click', 'btnUsun'], ['click', 'btnUsun'], ['click', 'btnUsun'], ['text', 'tvPolubienia', '0 «polubień|likes»']]),
+        CODE(3, T('Formularz rejestracji: po kliknięciu ZATWIERDŹ – brak „@” w e-mailu → tvKomunikat „Nieprawidłowy adres e-mail”; różne hasła → „Hasła się różnią”; inaczej → „Witaj <e-mail>”.', 'A sign-up form: on SUBMIT – no “@” in the e-mail → tvKomunikat “Invalid e-mail address”; different passwords → “Passwords differ”; otherwise → “Welcome <e-mail>”.'), APP({ xml: T3_REG_XML,
+          kt: KACT({ create: `val etEmail = findViewById<EditText>(R.id.etEmail)\nval etHaslo = findViewById<EditText>(R.id.etHaslo)\nval etPowtorz = findViewById<EditText>(R.id.etPowtorz)\nval tvKomunikat = findViewById<TextView>(R.id.tvKomunikat)\nfindViewById<Button>(R.id.btnZatwierdz).setOnClickListener {\n⟦    val email = etEmail.text.toString()\n    if (!email.contains("@")) {\n        tvKomunikat.text = "«Nieprawidłowy adres e-mail|Invalid e-mail address»"\n    } else if (etHaslo.text.toString() != etPowtorz.text.toString()) {\n        tvKomunikat.text = "«Hasła się różnią|Passwords differ»"\n    } else {\n        tvKomunikat.text = "«Witaj|Welcome» $email"\n    }⟧\n}` }),
+          java: JACT({ create: `EditText etEmail = findViewById(R.id.etEmail);\nEditText etHaslo = findViewById(R.id.etHaslo);\nEditText etPowtorz = findViewById(R.id.etPowtorz);\nTextView tvKomunikat = findViewById(R.id.tvKomunikat);\nButton btnZatwierdz = findViewById(R.id.btnZatwierdz);\nbtnZatwierdz.setOnClickListener(v -> {\n⟦    String email = etEmail.getText().toString();\n    if (!email.contains("@")) {\n        tvKomunikat.setText("«Nieprawidłowy adres e-mail|Invalid e-mail address»");\n    } else if (!etHaslo.getText().toString().equals(etPowtorz.getText().toString())) {\n        tvKomunikat.setText("«Hasła się różnią|Passwords differ»");\n    } else {\n        tvKomunikat.setText("«Witaj|Welcome» " + email);\n    }⟧\n});` }) }),
+          [['type', 'etEmail', 'kapi.pl'], ['click', 'btnZatwierdz'], ['text', 'tvKomunikat', '«Nieprawidłowy adres e-mail|Invalid e-mail address»'], ['type', 'etEmail', 'kapi@kapi.pl'], ['type', 'etHaslo', 'abc'], ['type', 'etPowtorz', 'abd'], ['click', 'btnZatwierdz'], ['text', 'tvKomunikat', '«Hasła się różnią|Passwords differ»'], ['type', 'etPowtorz', 'abc'], ['click', 'btnZatwierdz'], ['text', 'tvKomunikat', '«Witaj|Welcome» kapi@kapi.pl']]),
+        LAY(3, T('Ostyluj ekran jak w arkuszu: tło układu #F5F5DC, przyciski btnPolub i btnUsun z backgroundTint #D2691E, napis tvPolubienia wyśrodkowany (layout_gravity="center").', 'Style the screen as in the sheet: layout background #F5F5DC, buttons btnPolub and btnUsun with backgroundTint #D2691E, tvPolubienia centred (layout_gravity="center").'), APP({ xml: T3_LIKE_XML, kt: KACT({}), java: JACT({}) }),
+          [['xml', 'LinearLayout', { background: '#F5F5DC' }], ['xml', 'Button', { id: 'btnPolub', backgroundTint: '#D2691E' }], ['xml', 'Button', { id: 'btnUsun', backgroundTint: '#D2691E' }], ['xml', 'TextView', { id: 'tvPolubienia', layout_gravity: 'center' }]], { start: APP({ xml: T3_LIKE_XML_RAW, kt: KACT({}), java: JACT({}) }) }),
       ],
     }),
   ],
