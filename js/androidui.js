@@ -258,6 +258,8 @@ function openStudio(files, from) {
   d.innerHTML = `<div class="studio-bar"><span class="lg">${logoSvg()}</span><b>CappyCoder Android</b><span class="muted">(${tr('studioD')})</span><span class="sp"></span>
 ${STUDIO_TASK ? `<button class="btn sm pri" data-act="studiotask">⬇ ${tr('studioTask')}</button>` : ''}<button class="btn sm ${STUDIO_TASK ? '' : 'pri'}" data-act="studioback">⬇ ${tr('studioBack')}</button><button class="btn sm ghost" data-act="studioclose" aria-label="${tr('close')}">✕</button></div>
 <iframe src="studio/index.html?v=2" title="CappyCoder Android"></iframe>`;
+  // ustawienia CappyCoder (ta sama domena = wspólny localStorage): język, motyw, bez ekranu powitalnego
+  try { localStorage.setItem('cc.lang', JSON.stringify(S.lang)); localStorage.setItem('cc.theme', JSON.stringify(S.mode === 'dark' ? 'dark' : 'light')); localStorage.setItem('cc.onboarded', 'true'); } catch (e) { }
   document.body.appendChild(d); S.studioRuns = (S.studioRuns || 0) + 1; checkBadges(); save();
   const fr = d.querySelector('iframe');
   // projekt w Kotlinie: kod z kursu Javy zastępuje pusta aktywność w Kotlinie (CappyCoder edytuje Kotlina i układy XML)
@@ -270,7 +272,7 @@ ${STUDIO_TASK ? `<button class="btn sm pri" data-act="studiotask">⬇ ${tr('stud
     tries++;
     let w = null; try { w = fr.contentWindow; } catch (e) { }
     if (w && w.CC && w.CC.project && w.CC.project.data && w.CC.project.replace) {
-      try { w.CC.project.replace(JSON.parse(JSON.stringify(data))); try { w.localStorage.setItem('cc.lang', JSON.stringify(S.lang)); } catch (e) { } } catch (e) { console.error(e); }
+      try { w.CC.project.replace(JSON.parse(JSON.stringify(data))); } catch (e) { console.error(e); }
       try { clipHookFrame(fr); } catch (e) { }
       return;
     }

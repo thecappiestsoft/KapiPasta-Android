@@ -578,7 +578,7 @@ function translate(src, opts) {
       let a = ex(e.l), b = ex(e.r);
       if (ta === 'char' && tb && tb !== 'char' && NUM.has(tb)) a = needParen(a) + '.code';
       if (tb === 'char' && ta && ta !== 'char' && NUM.has(ta)) b = needParen(b) + '.code';
-      if (op === '==' || op === '!=') { const lo = e.l.k === 'Lit' && e.l.kind === 'null', ro = e.r.k === 'Lit' && e.r.kind === 'null'; if (!lo && !ro && !prim(typeOf(e.l)) && !prim(typeOf(e.r)) && !isStr(e.l) && !isStr(e.r)) return a + (op === '==' ? ' === ' : ' !== ') + b; }
+      if (op === '==' || op === '!=') { const lo = e.l.k === 'Lit' && e.l.kind === 'null', ro = e.r.k === 'Lit' && e.r.kind === 'null'; const tl = typeOf(e.l), tr2 = typeOf(e.r); if (!lo && !ro && tl && tr2 && !prim(tl) && !prim(tr2) && !isStr(e.l) && !isStr(e.r)) return a + (op === '==' ? ' === ' : ' !== ') + b; }
       return a + ' ' + op + ' ' + b;
     }
     if (op === '&&' || op === '||') return wrapB(e.l, op) + ' ' + op + ' ' + wrapB(e.r, op);

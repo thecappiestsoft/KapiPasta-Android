@@ -251,8 +251,8 @@ const ACT = {
   async itemClick(id, i, inner) { const el = need(id); const rows = [...el.querySelectorAll('.rv-item, .w-list-row')]; const r = rows[i]; if (!r) throw new StepErr(msg('noItem', id, i)); const t = inner ? r.querySelector(`[data-id="${CSS.escape(inner)}"]`) : r; (t || r).click(); await settle(); },
   async radio(id) { const el = need(id); el.click(); await settle(); },
   async back() { E.back(); await settle(60); },
-  async rotate() { E.landscape = !E.landscape; E.applyDevice(); if (E.rt && E.rt.running) E.restart(); await settle(120); },
-  async restart() { E.restart(); await settle(120); },
+  async rotate() { KD_rotate(); await settle(120); },
+  async restart() { E.processRestart(); await settle(120); },
   async home() { E.goHome && E.goHome(); await settle(60); },
   async resume() { E.resumeUserApp && E.resumeUserApp(); await settle(60); },
   async wait(ms) { await settle(ms); },
@@ -265,7 +265,7 @@ const ACT = {
   async night(v) { E.night = !!v; E.applyDevice(); if (E.rt && E.rt.running) E.restart(); await settle(120); },
   async locale(code) { E.locale = code; E.applyDevice(); if (E.rt && E.rt.running) E.restart(); await settle(120); },
   async device(id) { E.device = id; E.applyDevice(); if (E.rt && E.rt.running) E.restart(); await settle(120); },
-  async menu(id) { if (KD.menuClick) await KD.menuClick(id); await settle(60); },
+  async menu(id) { KD_openMenu(); await settle(30); const it = E.overlays.querySelector(`.kd-menu-item[data-id="${CSS.escape(id)}"]`); if (!it) throw new StepErr(msg('noView', id)); it.click(); await settle(60); },
   async net(url, body) { if (KD.net) KD.net.set(url, body); },
 };
 const EXPECT = {
@@ -289,6 +289,16 @@ const EXPECT = {
   viewType(id, type) { const el = need(id); const g = (el.dataset.tag || el.getAttribute('data-tag') || '').split('.').pop(); if (g && g !== type) throw new StepErr(msg('type', id, type, g)); },
   // pole/zmienna aplikacji (np. ['field', 'licznik', 3]) – odczyt z obiektu aktywności
   field(name, v) { const act = E.rt && E.rt.top && E.rt.top(); const o = act && act.obj; const g = o && o.fields ? o.fields.get(name) : undefined; const gs = CC.kotlin.kStr(g); if (gs !== String(v)) throw new StepErr(msg('val', name, v, gs)); },
+  // element w pliku układu: ['xml', 'Button', { id: 'btnOk', text: 'OK' }] – atrybuty bez prefiksu android:, id bez @+id/
+  xml(tag, attrs, file) {
+    const act = E.rt && E.rt.top && E.rt.top(); const name = file || (act && act.layout) || 'activity_main';
+    const p = CC.project.layoutPath(name.replace(/\.xml$/, '')); const txt = CC.project.files[p] || '';
+    const doc = new DOMParser().parseFromString(txt, 'application/xml');
+    const all = [...doc.getElementsByTagName('*')].filter(el => el.localName === tag || el.tagName.split('.').pop() === tag);
+    const want = attrs || {};
+    const ok = all.some(el => Object.entries(want).every(([k, v]) => { const a = k === 'id' ? (el.getAttribute('android:id') || '').replace(/^@\+?id\//, '') : el.getAttribute(k.includes(':') ? k : 'android:' + k); return a !== null && String(a) === String(v); }));
+    if (!ok) throw new StepErr(L() === 'pl' ? `W układzie ${name}.xml brakuje ${tag}${Object.keys(want).length ? ' z ' + Object.entries(want).map(([k, v]) => k + '="' + v + '"').join(', ') : ''}` : `The layout ${name}.xml has no ${tag}${Object.keys(want).length ? ' with ' + Object.entries(want).map(([k, v]) => k + '="' + v + '"').join(', ') : ''}`);
+  },
   pref(key, v) { const g = KD.prefGet ? KD.prefGet(key) : undefined; if (String(g) !== String(v)) throw new StepErr(msg('val', key, v, g)); },
   js(fn, label) { const r = fn({ view, textOf, LOG, E, CC, KD }); if (r !== true) throw new StepErr(typeof r === 'string' ? r : (label || 'test')); },
 };
@@ -323,6 +333,9 @@ function describe(s) {
     case 'activity': return pl ? `ekran ${a}` : `screen ${a}`;
     case 'log': return `Logcat: ${q(a)}`;
     case 'dialog?': return pl ? 'okno dialogowe' : 'dialog';
+    case 'xml': return (pl ? 'układ: ' : 'layout: ') + a + (b && Object.keys(b).length ? ' ' + Object.entries(b).map(([k, v]) => k + '=' + q(v)).join(' ') : '');
+    case 'menu': return pl ? `menu → ${a}` : `menu → ${a}`;
+    case 'restart': return pl ? 'ponowne uruchomienie aplikacji' : 'restart the app';
     default: return k + (a !== undefined ? ' ' + JSON.stringify(a) : '');
   }
 }
