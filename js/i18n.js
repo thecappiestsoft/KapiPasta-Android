@@ -139,7 +139,7 @@ const BADGES = [
   { id: 'xp500', ico: '💎', pl: ['500 XP', 'Zdobądź 500 XP'], en: ['500 XP', 'Earn 500 XP'], f: s => s.xp >= 500 },
   { id: 'xp2000', ico: '👑', pl: ['2000 XP', 'Zdobądź 2000 XP'], en: ['2000 XP', 'Earn 2000 XP'], f: s => s.xp >= 2000 },
   { id: 'play', ico: '🏖️', pl: ['Plac zabaw', 'Uruchom własną aplikację'], en: ['Playground', 'Run your own app'], f: s => s.sbRuns >= 1 },
-  { id: 'studio', ico: '🎨', pl: ['Projektant', 'Otwórz CappyCoder Android'], en: ['Designer', 'Open CappyCoder Android'], f: s => s.studioRuns >= 1 },
+  { id: 'studio', ico: '🎨', pl: ['Projektant', 'Otwórz Projektanta ekranów'], en: ['Designer', 'Open the screen Designer'], f: s => s.studioRuns >= 1 },
 ];
 
 
@@ -160,7 +160,7 @@ Object.assign(UI.pl, {
   exTitle: 'Przykład', runApp: 'Uruchom', demo: 'Pokaż', demoSteps: 'Kroki pokazu', demoOk: 'Pokaz zakończony – wszystkie kroki zadziałały.',
   devRerun: 'Uruchom ponownie', devStop: 'Zatrzymaj', compileErr: 'Błąd kompilacji', crashErr: 'Aplikacja uległa awarii',
   outSteps: 'Uruchamiamy aplikację i wykonujemy', otherFiles: 'Pozostałe pliki projektu', bugTest: 'Test, który ma przejść', runBuggy: 'Uruchom (z błędem)',
-  testSteps: 'Test sprawdzi aplikację krok po kroku:', studioOpen: 'Otwórz w CappyCoder Android', studioD: 'projektant ekranów',
+  testSteps: 'Test sprawdzi aplikację krok po kroku:', studioOpen: 'Otwórz w Projektancie', studioD: 'projektant ekranów',
   studioTask: 'Wstaw do zadania', studioBack: 'Zabierz kod do placu zabaw', studioNo: 'Nie udało się odczytać projektu z CappyCoder.', studioTaskGot: 'Kod z CappyCoder jest w zadaniu.', studioGot: 'Projekt z CappyCoder jest w placu zabaw.',
   studioJava: 'CappyCoder Android pisze kod w Kotlinie – w kursie Javy przenosisz z niego układy XML i zasoby, a kod aktywności piszesz w Javie.',
   sbNew: 'Nowy projekt', sbNewFile: 'Nowy plik', sbNewFileQ: 'Nazwa pliku (np. activity_druga.xml, DrugaActivity.kt, values-en/strings.xml):',
@@ -184,7 +184,7 @@ Object.assign(UI.en, {
   exTitle: 'Example', runApp: 'Run', demo: 'Demo', demoSteps: 'Demo steps', demoOk: 'Demo finished – every step worked.',
   devRerun: 'Run again', devStop: 'Stop', compileErr: 'Compilation error', crashErr: 'The app crashed',
   outSteps: 'We run the app and do', otherFiles: 'Other project files', bugTest: 'The test that should pass', runBuggy: 'Run (with the bug)',
-  testSteps: 'The test will check the app step by step:', studioOpen: 'Open in CappyCoder Android', studioD: 'screen designer',
+  testSteps: 'The test will check the app step by step:', studioOpen: 'Open in the Designer', studioD: 'screen designer',
   studioTask: 'Insert into the task', studioBack: 'Take the code to the playground', studioNo: 'Could not read the project from CappyCoder.', studioTaskGot: 'The code from CappyCoder is in the task.', studioGot: 'The project from CappyCoder is in the playground.',
   studioJava: 'CappyCoder Android writes Kotlin – in the Java course you bring XML layouts and resources from it and write the activity code in Java.',
   sbNew: 'New project', sbNewFile: 'New file', sbNewFileQ: 'File name (e.g. activity_second.xml, SecondActivity.kt, values-en/strings.xml):',
